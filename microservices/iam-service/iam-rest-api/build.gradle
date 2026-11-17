@@ -10,6 +10,7 @@ repositories {
 }
 
 dependencies {
+
     implementation project(':iam-domain:iam-application-service')
 
     // Web, Validation & Security
@@ -19,6 +20,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add("-parameters")
+}
 test {
     useJUnitPlatform()
 }

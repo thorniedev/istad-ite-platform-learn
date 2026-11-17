@@ -1,11 +1,36 @@
 server:
   port: 9999
 
+  reactive:
+    session:
+      cookie:
+        name: GATEWAY_SESSIONID
+
 spring:
   application:
     name: gateway
   profiles:
     default:
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
+      client:
+        provider:
+          iam-service:
+            issuer-uri: http://localhost:9000
+        registration:
+          front-bff-client:
+            provider: iam-service
+            client-id: Ika1g1swEFADETzgPpiEayi2O3hKswh36v8PQdsE7ew
+            client-authentication-method: none
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/front-bff-client"
+            scope:
+              - openid
+              - profile
 
   main:
     web-application-type: reactive
@@ -14,20 +39,28 @@ spring:
     gateway:
       server:
         webflux:
-#          default-filters:
-#            - SaveSession
+          default-filters:
+            - SaveSession
+            - TokenRelay=
           discovery:
             locator:
               enabled: true
               lower-case-service-id: true
           routes:
-            - id: order-service
-              uri: lb://order-service
+#            - id: order-service
+#              uri: lb://order-service
+#              predicates:
+#                - Path=/api/orders/**, /flux
+#              filters:
+#                - RewritePath=/api/orders/?(?<segment>.*), /${segment}
+#                - SaveSession
+
+            - id: business-service
+              uri: lb://business-service
               predicates:
-                - Path=/api/orders/**
+                - Path=/api/business/**, /api/demo/**
               filters:
-                - RewritePath=/api/orders/?(?<segment>.*), /${segment}
-                - SaveSession
+                - RewritePath=/api/business/?(?<segment>.*), /api/${segment}
 
             - id: json-placeholder
               uri: https://jsonplaceholder.typicode.com
@@ -35,12 +68,21 @@ spring:
                 - Path=/jph/**
               filters:
                 - RewritePath=/jph/?(?<segment>.*), /${segment}
-            - id: nextjs
-              uri: http://localhost:3001
+            - id: iam-service-docs
+              uri: http://localhost:9000
               predicates:
-                - Path=/**
+                - Path=/iam-service/v3/api-docs/**, /iam-service/v3/api-docs
+              filters:
+                - RewritePath=/iam-service/(?<segment>.*), /${segment}
+
+          trusted-proxies: /*
+      #            - id: nextjs
+#              uri: http://localhost:3001
+#              predicates:
+#                - Path=/**
 #              filters:
 #                - RewritePath=/jph/?(?<segment>.*), /${segment}
+
 
     consul:
       discovery:
@@ -50,11 +92,45 @@ spring:
         instance-id: ${spring.application.name}-${random.value}
         service-name: ${spring.application.name}
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "health, gateway, info"
-  endpoint:
-    gateway:
-      access: read_only
+#springdoc:
+#  swagger-ui:
+#    urls:
+#      - name: Order Service
+#        url: /order-service/v3/api-docs
+#      - name: Business Service
+#        url: /business-service/v3/api-docs
+#    enabled: true
+#  api-docs:
+#    enabled: true
+#scalar:
+#  sources:
+#    - title: Order Service
+#      url: /order-service/v3/api-docs
+#    - title: Business Service
+#      url: /business-service/v3/api-docs
+#  enabled: true
+
+istad:
+  scalar:
+    enabled: true
+    path: /scalar
+    title: "ISTAD Microservices API Reference"
+    theme: purple
+    layout: modern
+    sources:
+      - title: "Order Service"
+        url: "/order-service/v3/api-docs"
+        slug: "order"
+        default: true
+      - title: "Business Service"
+        url: "/business-service/v3/api-docs"
+        slug: "business"
+      - title: "IAM Service"
+        url: "/iam-service/v3/api-docs"
+        slug: "iam"
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: DEBUG
+    org.springframework.cloud.gateway: DEBUG

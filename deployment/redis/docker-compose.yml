@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  spring-redis:
+    image: redis:7.4-alpine
+    container_name: spring-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: >
+      redis-server
+      --requirepass supersecret
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+
+    volumes:
+      - ite-redis-data:/data
+    networks:
+      - ite-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "supersecret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # Web GUI to inspect active sessions and keys
+  spring-redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: spring-redis-commander
+    platform: linux/amd64
+    restart: unless-stopped
+    ports:
+      - "8085:8081"
+    environment:
+      - REDIS_HOSTS=local:spring-redis:6379:0:supersecret
+      # Protect the web GUI with Login & Password
+      - HTTP_USER=admin
+      - HTTP_HTTP_PASSWORD=admin
+    networks:
+      - ite-net
+    depends_on:
+      spring-redis:
+        condition: service_healthy
+
+volumes:
+  ite-redis-data:
+    name: ite-redis-data
+    driver: local
+
+networks:
+  ite-net:
+    external: true

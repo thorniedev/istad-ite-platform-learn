@@ -8,11 +8,14 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class BCryptPasswordHasherAdapter implements PasswordHasherPort {
+
     private final PasswordEncoder passwordEncoder;
+
     @Override
     public String encode(CharSequence rawPassword) {
         return passwordEncoder.encode(rawPassword);
     }
+
     @Override
     public boolean matches(CharSequence rawPassword, String encodedPassword) {
         return passwordEncoder.matches(rawPassword, encodedPassword);

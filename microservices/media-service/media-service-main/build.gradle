@@ -1,0 +1,22 @@
+plugins {
+    id 'spring-boot-common-conventions'
+    id 'spring-cloud-common-conventions'
+}
+
+dependencies {
+
+    implementation project(':media-service-domain:media-domain-core')
+    implementation project(':media-service-domain:media-application-service')
+    implementation project(':media-service-storage')
+    implementation project(':media-service-persistence')
+    implementation project(':media-service-restapi')
+    implementation 'kh.edu.istad:istad-common-restapi'
+
+    implementation libs.spring.boot.starter.webmvc
+    implementation libs.aws.s3
+    implementation 'org.springframework.cloud:spring-cloud-starter-consul-discovery'
+    implementation 'org.springframework.cloud:spring-cloud-starter-consul-config'
+
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+
+}

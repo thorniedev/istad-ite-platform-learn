@@ -1,0 +1,43 @@
+{
+  "app": {
+    "title": "ISTAD Identity & Access",
+    "search": "Search or jump to...",
+    "signOut": "Sign out"
+  },
+  "nav": {
+    "myAccount": "My account",
+    "overview": "Overview",
+    "profile": "Profile",
+    "security": "Password & security",
+    "linkedAccounts": "Linked accounts",
+    "sessions": "Active sessions",
+    "activity": "Account activity",
+    "administration": "Administration",
+    "adminOverview": "Admin overview",
+    "users": "Users",
+    "roles": "Roles",
+    "permissions": "Permissions",
+    "applications": "Applications",
+    "auditLog": "Audit log",
+    "systemConfig": "System configuration"
+  },
+  "security": {
+    "title": "Password & security",
+    "subtitle": "Use a strong password that you do not use anywhere else.",
+    "checkupTitle": "Security checkup",
+    "checkupBadge": "1 thing needs your attention.",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "savePassword": "Save password"
+  },
+  "client": {
+    "registerTitle": "Register application",
+    "registerSubtitle": "Set up an app that signs people in with ISTAD.",
+    "confidential": "Confidential",
+    "confidentialDesc": "A server-side app that can keep a secret, e.g. a Spring Boot or Next.js backend.",
+    "public": "Public",
+    "publicDesc": "A browser or mobile app that cannot keep a secret. It must use PKCE."
+  }
+}

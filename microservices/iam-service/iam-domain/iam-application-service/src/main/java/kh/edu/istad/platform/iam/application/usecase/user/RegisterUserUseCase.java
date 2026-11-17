@@ -10,10 +10,12 @@ import kh.edu.istad.platform.iam.domain.model.Role;
 import kh.edu.istad.platform.iam.domain.model.User;
 import kh.edu.istad.platform.iam.domain.model.UserRole;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.UUID;
 
+@Component
 @RequiredArgsConstructor
 public class RegisterUserUseCase {
     private final UserRepositoryPort userRepository;

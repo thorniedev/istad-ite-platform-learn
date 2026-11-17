@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,6 +19,15 @@ public class PermissionPersistenceAdapter implements PermissionRepositoryPort {
 
     private final PermissionSpringDataRepository permissionRepository;
     private final PermissionPersistenceMapper permissionMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Permission> findAll() {
+        return permissionRepository.findAll().stream()
+                .filter(permission -> !permission.isDeleted())
+                .map(permissionMapper::toDomain)
+                .toList();
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -43,5 +53,11 @@ public class PermissionPersistenceAdapter implements PermissionRepositoryPort {
         PermissionJpaEntity entity = permissionMapper.toEntity(permission);
         PermissionJpaEntity saved = permissionRepository.save(entity);
         return permissionMapper.toDomain(saved);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Permission permission) {
+        permissionRepository.deleteById(permission.getId());
     }
 }

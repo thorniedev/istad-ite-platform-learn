@@ -1,9 +1,29 @@
 server:
   port: 3000
+  forward-headers-strategy: framework
+
 
 spring:
   application:
     name: order-service
+
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094,localhost:9096 #localhost:9094 if using external Docker listener
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: order-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "kh.edu.istad.*"
+
 
   http:
     serviceclient:
@@ -14,6 +34,10 @@ spring:
 
   security:
     oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
+
       client:
         registration:
           order-client:

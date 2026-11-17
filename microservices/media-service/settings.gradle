@@ -1,0 +1,34 @@
+pluginManagement {
+    includeBuild('../../build-logic')
+
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
+    repositories {
+        mavenCentral()
+        maven {
+            name = 'buf'
+            url = uri("https://buf.build/gen/maven")
+        }
+    }
+    versionCatalogs {
+        libs{
+            from(files("../../gradle/libs.versions.toml"))
+        }
+    }
+}
+
+rootProject.name = "media-service"
+
+include 'media-service-main'
+include 'media-service-domain:media-domain-core'
+include 'media-service-domain:media-application-service'
+include 'media-service-persistence'
+include 'media-service-message'
+include 'media-service-restapi'
+include 'media-service-storage'

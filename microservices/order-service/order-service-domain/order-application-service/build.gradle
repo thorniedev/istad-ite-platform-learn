@@ -7,4 +7,5 @@ dependencies {
     api 'kh.edu.istad:order-domain-core'
 
     api 'io.projectreactor:reactor-core'
+    implementation 'org.springframework:spring-tx'
 }

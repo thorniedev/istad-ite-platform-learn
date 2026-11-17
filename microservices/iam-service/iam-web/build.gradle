@@ -1,17 +1,49 @@
 plugins {
     id 'spring-common-conventions'
-    id 'gg.jte.gradle' version '3.1.12'
+    //id 'gg.jte.gradle' version '3.1.12'
+    id 'com.github.node-gradle.node' version '7.1.0'
+}
+
+repositories {
+    mavenCentral()
 }
 
 dependencies {
+
     implementation project(':iam-domain:iam-application-service')
 
     // Web and JTE
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'gg.jte:jte:3.1.12'
-    implementation 'gg.jte:jte-spring-boot-starter-3:3.1.12'
+    //implementation 'org.springframework.boot:spring-boot-starter-web'
+    //implementation 'gg.jte:jte:3.1.12'
+    //implementation 'gg.jte:jte-spring-boot-starter-3:3.1.12'
 
-    // Security (for @AuthenticationPrincipal)
+    // Security for @AuthenticationPrincipal
+    implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+
+    // Redis Session & Mail (required for Session Tracking & Email Service)
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.session:spring-session-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
 }
+
+// Configure Node.js environment
+node {
+    version = '22.14.0'
+    download = true
+    nodeProjectDir = file("${projectDir}/frontend")
+}
+// Build React frontend
+task buildFrontend(type: NpmTask) {
+    dependsOn npmInstall
+    args = ['run', 'build']
+}
+// Copy Vite dist into Spring Boot static directory
+task copyFrontend(type: Copy) {
+    dependsOn buildFrontend
+    from "${projectDir}/frontend/dist"
+    into "${projectDir}/src/main/resources/static"
+}
+// Ensure frontend is built and copied before packaging Spring Boot JAR
+processResources.dependsOn copyFrontend

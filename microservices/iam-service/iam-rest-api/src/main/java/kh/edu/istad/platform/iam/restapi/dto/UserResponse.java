@@ -12,6 +12,7 @@ public record UserResponse(
         String name,
         String locale,
         boolean enabled,
+        String pictureUrl,
         List<RoleSummaryDto> roles,
         Instant createdAt,
         Instant updatedAt

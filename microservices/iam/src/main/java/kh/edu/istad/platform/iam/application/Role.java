@@ -1,5 +1,6 @@
 package kh.edu.istad.platform.iam.application;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,6 +33,7 @@ public class Role {
     )
     private Set<Permission> permissions;
 
+    @JsonIgnore
     @ManyToMany(mappedBy = "roles")
     private List<User> users;
 

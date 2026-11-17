@@ -11,10 +11,12 @@ import kh.edu.istad.platform.iam.domain.model.Role;
 import kh.edu.istad.platform.iam.domain.model.User;
 import kh.edu.istad.platform.iam.domain.model.UserRole;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.UUID;
 
+@Component
 @RequiredArgsConstructor
 public class FindOrProvisionFederatedUserUseCase {
 
@@ -24,15 +26,22 @@ public class FindOrProvisionFederatedUserUseCase {
     private final GetUserAuthoritiesUseCase getUserAuthoritiesUseCase;
 
     public AuthUserResult execute(FederatedIdentityCommand command) {
+
         Instant now = Instant.now();
-        // 1. Check if this social provider identity already exists
+
+        // Check if this social provider identity already exists
         Identity identity = identityRepository.findByProviderAndProviderSubject(
                 command.provider(), command.providerSubject()
-        ).orElseGet(() -> {
-            // 2. Not linked yet -> Find or create the user by verified email
+        ).map(existing -> {
+            existing.setLastLoginAt(now);
+            existing.setUpdatedAt(now);
+            existing.setAttributes(command.attributes());
+            return identityRepository.save(existing);
+        }).orElseGet(() -> {
+            // Not linked yet -> Find or create the user by verified email
             User user = userRepository.findByEmail(command.email().toLowerCase())
                     .orElseGet(() -> createFederatedUser(command, now));
-            // 3. Link this social provider identity to the user
+            // Link this social provider identity to the user
             Identity newIdentity = Identity.builder()
                     .uuid(UUID.randomUUID())
                     .userId(user.getId())
@@ -51,14 +60,14 @@ public class FindOrProvisionFederatedUserUseCase {
                     .updatedAt(now)
                     .updatedBy("FEDERATION")
                     .build();
+
             return identityRepository.save(newIdentity);
         });
-        // 4. Update last login timestamp
-        identity.setLastLoginAt(now);
-        identityRepository.save(identity);
+
         User user = userRepository.findById(identity.getUserId())
                 .orElseThrow(() -> new IllegalStateException("User not found for identity"));
-        // 5. Build full authentication authorities (roles + effective permissions)
+
+        // Build full authentication authorities (roles + effective permissions)
         var authoritiesResult = getUserAuthoritiesUseCase.execute(user.getUuid());
         return new AuthUserResult(
                 user.getId(),
@@ -72,19 +81,55 @@ public class FindOrProvisionFederatedUserUseCase {
                 authoritiesResult.effectivePermissions()
         );
     }
+
     private User createFederatedUser(FederatedIdentityCommand cmd, Instant now) {
         Role defaultRole = roleRepository.findByName("USER")
                 .orElseThrow(() -> new IllegalStateException("Default USER role not found"));
         String baseUsername = (cmd.username() != null && !cmd.username().isBlank())
                 ? cmd.username()
                 : cmd.email().split("@")[0];
+
+        // Ensure unique username if another user has the same prefix
+        String candidateUsername = baseUsername;
+        int counter = 1;
+        while (userRepository.findByUsername(candidateUsername).isPresent()) {
+            candidateUsername = baseUsername + counter++;
+        }
+
+        // Extract given_name and family_name (both are NOT NULL in PostgreSQL users table)
+        String givenName = null;
+        String familyName = null;
+        if (cmd.attributes() != null) {
+            Object gn = cmd.attributes().get("given_name");
+            Object fn = cmd.attributes().get("family_name");
+            if (gn != null) givenName = gn.toString();
+            if (fn != null) familyName = fn.toString();
+        }
+
+        // Fallback: split displayName ("Chanthorn Kim" -> "Chanthorn", "Kim")
+        if (givenName == null || givenName.isBlank()) {
+            if (cmd.displayName() != null && !cmd.displayName().isBlank()) {
+                String[] parts = cmd.displayName().trim().split("\\s+", 2);
+                givenName = parts[0];
+                if (familyName == null && parts.length > 1) {
+                    familyName = parts[1];
+                }
+            } else {
+                givenName = candidateUsername;
+            }
+        }
+        if (familyName == null || familyName.isBlank()) {
+            familyName = givenName;
+        }
+
         User newUser = User.builder()
                 .uuid(UUID.randomUUID())
-                .username(baseUsername)
+                .username(candidateUsername)
                 .email(cmd.email().toLowerCase())
                 .emailVerified(cmd.emailVerified())
-                .passwordHash(null) // Social-only user has no password
-                .givenName(cmd.displayName())
+                .passwordHash(null)
+                .givenName(givenName)
+                .familyName(familyName)
                 .pictureUrl(cmd.pictureUrl())
                 .locale("en")
                 .enabled(true)
@@ -102,6 +147,8 @@ public class FindOrProvisionFederatedUserUseCase {
                 .assignedBy("SYSTEM")
                 .build();
         newUser.getRoles().add(userRole);
+
         return userRepository.save(newUser);
+
     }
 }

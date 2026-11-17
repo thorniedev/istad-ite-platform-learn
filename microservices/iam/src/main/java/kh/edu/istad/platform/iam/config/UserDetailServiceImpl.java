@@ -40,7 +40,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
         }
 
         // Add roles with "ROLE_" prefix
-        if (existing.getRoles() == null) {
+        if (existing.getRoles() != null) {
             existing.getRoles().forEach(role -> {
                 authorities.add(
                         new SimpleGrantedAuthority("ROLE_" + role.getRole())
@@ -53,15 +53,16 @@ public class UserDetailServiceImpl implements UserDetailsService {
         return new CustomuserDetails(existing, authorities);
 
         // this is default spring security user details
-        /*
-        return new User(
-                existing.getUsername(),
-                existing.getPassword(),
-                existing.isEnabled(),
-                existing.isAccountNonExpired(),
-                existing.isCredentialsNonExpired(),
-                existing.isAccountNonLocked(),
-                authorities
-        ); */
+
+//        return new User(
+//                existing.getUsername(),
+//                existing.getPassword(),
+//                existing.isEnabled(),
+//                existing.isAccountNonExpired(),
+//                existing.isCredentialsNonExpired(),
+//                existing.isAccountNonLocked(),
+//                authorities
+//        );
+
     }
 }

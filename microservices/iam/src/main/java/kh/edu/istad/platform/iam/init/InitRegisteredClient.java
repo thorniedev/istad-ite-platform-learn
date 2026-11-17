@@ -35,7 +35,7 @@ public class InitRegisteredClient {
 
         ClientSettings clientSettings = ClientSettings.builder()
                 .requireProofKey(true)
-                .requireAuthorizationConsent(true) // ENABLES CONSENT RECORDING
+                .requireAuthorizationConsent(false) // disabled because /oauth2/consent is not implemented yet
                 .build();
 
         RegisteredClient oidcClient = RegisteredClient.withId(UUID.randomUUID().toString())
@@ -44,8 +44,8 @@ public class InitRegisteredClient {
                 .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
-                .redirectUri("http://127.0.0.1:8080/login/oauth2/code/oidc-client")
-                .postLogoutRedirectUri("http://127.0.0.1:8080/")
+                .redirectUri("http://127.0.0.1:9999/login/oauth2/code/oidc-client")
+                .postLogoutRedirectUri("http://127.0.0.1:9999/")
                 .scope(OidcScopes.OPENID)
                 .scope(OidcScopes.PROFILE)
                 .clientSettings(clientSettings) // Attach client settings
@@ -53,11 +53,30 @@ public class InitRegisteredClient {
                 //.clientSettings(ClientSettings.builder().requireAuthorizationConsent(true).build())
                 .build();
 
+        RegisteredClient frontBffClient = RegisteredClient.withId(UUID.randomUUID().toString())
+                .clientId("front-bff-client")
+                .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
+                .redirectUri("http://localhost:9999/login/oauth2/code/front-bff-client")
+                .postLogoutRedirectUri("http://localhost:9999/")
+                .scope(OidcScopes.OPENID)
+                .scope(OidcScopes.PROFILE)
+                .clientSettings(clientSettings)
+                .tokenSettings(tokenSettings)
+                .build();
+
         var client = registeredClientRepository.findByClientId("oidc-client");
+        var client2 = registeredClientRepository.findByClientId("front-bff-client");
 
         if(client == null){
             registeredClientRepository.save(oidcClient);
         }
+
+        if(client2 == null){
+            registeredClientRepository.save(frontBffClient);
+        }
+
     }
 
 }

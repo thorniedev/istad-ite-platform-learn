@@ -31,9 +31,7 @@ public class AuthRestController {
                 request.familyName(),
                 request.locale()
         );
-
         UserResult result = registerUserUseCase.execute(command);
-
         return new UserResponse(
                 result.uuid(),
                 result.username(),
@@ -42,6 +40,7 @@ public class AuthRestController {
                 result.givenName() + " " + result.familyName(),
                 result.locale(),
                 result.enabled(),
+                null, // pictureUrl (null for newly registered user)
                 List.of(new UserResponse.RoleSummaryDto(null, "USER")),
                 result.createdAt(),
                 result.createdAt()

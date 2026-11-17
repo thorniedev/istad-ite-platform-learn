@@ -4,7 +4,6 @@ plugins {
 
 def libs = extensions.getByType(VersionCatalogsExtension).named("libs")
 
-
 dependencyManagement {
     imports {
         mavenBom(libs.findLibrary("spring-cloud-bom").get().get().toString())

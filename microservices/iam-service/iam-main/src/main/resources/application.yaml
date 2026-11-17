@@ -1,9 +1,26 @@
 server:
   port: 9000
+  servlet:
+    session:
+      cookie:
+        name: IAM_SESSIONID
 
 spring:
   application:
     name: iam-service
+
+    # Configure Redis as the distributed Session Store
+  session:
+    store-type: redis
+    redis:
+      namespace: istad:iam:sessions
+      flush-mode: on_save
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:supersecret}
+
   security:
     oauth2:
       authorizationserver:
@@ -12,8 +29,9 @@ spring:
         registration:
           google:
             provider: google
-            client-id: ${GOOGLE_CLIENT_ID}
-            client-secret: ${GOOGLE_CLIENT_SECRET}
+            client-id: 478626925484-912fe9oghaj2kt7o0ntu0qfdqigibj1s.apps.googleusercontent.com
+            #${GOOGLE_CLIENT_ID}
+            client-secret: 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 #${GOOGLE_CLIENT_SECRET}
             scope:
               - openid
               - profile
@@ -39,14 +57,14 @@ spring:
       maximum-pool-size: 10
       minimum-idle: 2
 
-jpa:
-  hibernate:
-    ddl-auto: validate
-  open-in-view: false
-  show-sql: false
-  properties:
+  jpa:
     hibernate:
-      format_sql: false
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
 
   liquibase:
     change-log: classpath:db/changelog/changelog-master.yaml
@@ -55,10 +73,12 @@ jpa:
   messages:
     basename: messages
     encoding: UTF-8
-gg:
-  jte:
-    development-mode: ${JTE_DEV_MODE:true}
-    template-location: microservices/iam-service/iam-web/src/main/jte
+
+# Telegram Configuration
+telegram:
+  bot-name: ${TELEGRAM_BOT_NAME:iam_auth_bot}
+  bot-token: ${TELEGRAM_BOT_TOKEN:9138081605:AAHwnRYk1besm0EBxKkS4GoAKpnkWTMooWc}
+
 
 logging:
   level:

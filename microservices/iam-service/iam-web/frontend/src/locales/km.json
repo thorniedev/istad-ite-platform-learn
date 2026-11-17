@@ -1,0 +1,43 @@
+{
+  "app": {
+    "title": "ISTAD ប្រព័ន្ធអត្តសញ្ញាណ និងសិទ្ធិ",
+    "search": "ស្វែងរក ឬផ្លាស់ប្តូរ...",
+    "signOut": "ចាកចេញ"
+  },
+  "nav": {
+    "myAccount": "គណនីរបស់ខ្ញុំ",
+    "overview": "ទិដ្ឋភាពទូទៅ",
+    "profile": "ព័ត៌មានផ្ទាល់ខ្លួន",
+    "security": "ពាក្យសម្ងាត់ និងសុវត្ថិភាព",
+    "linkedAccounts": "គណនីដែលបានភ្ជាប់",
+    "sessions": "ឧបករណ៍កំពុងដំណើរការ",
+    "activity": "សកម្មភាពគណនី",
+    "administration": "ការគ្រប់គ្រងប្រព័ន្ធ",
+    "adminOverview": "ទិដ្ឋភាពទូទៅរដ្ឋបាល",
+    "users": "អ្នកប្រើប្រាស់",
+    "roles": "តួនាទី",
+    "permissions": "សិទ្ធិអនុញ្ញាត",
+    "applications": "កម្មវិធីភ្ជាប់ (Clients)",
+    "auditLog": "កំណត់ហេតុសវនកម្ម",
+    "systemConfig": "ការកំណត់រចនាសម្ព័ន្ធ"
+  },
+  "security": {
+    "title": "ពាក្យសម្ងាត់ និងសុវត្ថិភាព",
+    "subtitle": "ប្រើប្រាស់ពាក្យសម្ងាត់រឹងមាំដែលអ្នកមិនធ្លាប់ប្រើនៅកន្លែងផ្សេង។",
+    "checkupTitle": "ការត្រួតពិនិត្យសុវត្ថិភាព",
+    "checkupBadge": "មានចំណុច ១ ដែលត្រូវការការយកចិត្តទុកដាក់។",
+    "changePassword": "ប្តូរពាក្យសម្ងាត់",
+    "currentPassword": "ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+    "newPassword": "ពាក្យសម្ងាត់ថ្មី",
+    "confirmPassword": "ផ្ទៀងផ្ទាត់ពាក្យសម្ងាត់ថ្មី",
+    "savePassword": "រក្សាទុកពាក្យសម្ងាត់"
+  },
+  "client": {
+    "registerTitle": "ចុះឈ្មោះកម្មវិធីថ្មី",
+    "registerSubtitle": "រៀបចំកម្មវិធីដែលអាចឱ្យអ្នកប្រើប្រាស់ចូលគណនីតាម ISTAD។",
+    "confidential": "សម្ងាត់ (Confidential)",
+    "confidentialDesc": "កម្មវិធីខាងម៉ាស៊ីនបម្រើ (Server-side) ដូចជា Spring Boot ឬ Next.js Backend។",
+    "public": "សាធារណៈ (Public)",
+    "publicDesc": "កម្មវិធី Single Page App ឬទូរស័ព្ទដៃដែលមិនអាចរក្សាទុក Secret បាន (ប្រើ PKCE)។"
+  }
+}

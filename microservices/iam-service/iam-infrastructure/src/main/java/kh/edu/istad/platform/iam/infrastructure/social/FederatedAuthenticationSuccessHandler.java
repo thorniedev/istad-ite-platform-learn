@@ -10,13 +10,22 @@ import kh.edu.istad.platform.iam.infrastructure.security.IamUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -42,6 +51,18 @@ public class FederatedAuthenticationSuccessHandler extends SavedRequestAwareAuth
             if (pictureUrl == null) pictureUrl = oauth2User.getAttribute("picture"); // Google
             String username = oauth2User.getAttribute("login"); // GitHub username
 
+            // Sanitize attributes: Convert Instant objects (e.g. 'exp', 'iat') to ISO-8601 strings
+            Map<String, Object> sanitizedAttributes = new HashMap<>();
+            if (oauth2User.getAttributes() != null) {
+                oauth2User.getAttributes().forEach((key, val) -> {
+                    if (val instanceof Instant instant) {
+                        sanitizedAttributes.put(key, instant.toString());
+                    } else {
+                        sanitizedAttributes.put(key, val);
+                    }
+                });
+            }
+
             FederatedIdentityCommand command = new FederatedIdentityCommand(
                     provider,
                     providerSubject,
@@ -50,16 +71,33 @@ public class FederatedAuthenticationSuccessHandler extends SavedRequestAwareAuth
                     displayName,
                     username,
                     pictureUrl,
-                    oauth2User.getAttributes()
+                    //oauth2User.getAttributes()
+                    sanitizedAttributes
             );
 
             AuthUserResult authUser = federatedUserUseCase.execute(command);
-            IamUserDetails userDetails = new IamUserDetails(authUser);
+             List<GrantedAuthority> authorities = new ArrayList<>(
+                     authUser.authorities().stream()
+                             .map(SimpleGrantedAuthority::new)
+                             .toList());
+
+            // Add FactorGrantedAuthority so JwtGenerator can resolve 'auth_time' for the ID Token
+            authorities.add(FactorGrantedAuthority.fromAuthority(FactorGrantedAuthority.AUTHORIZATION_CODE_AUTHORITY));
+
+            User user = (User) User.builder()
+                    .username(authUser.username())
+                    .password("")
+                    .disabled(!authUser.enabled())
+                    .accountExpired(!authUser.accountNonExpired())
+                    .accountLocked(!authUser.accountNonLocked())
+                    .credentialsExpired(!authUser.credentialsNonExpired())
+                    .authorities(authorities)
+                    .build();
 
             UsernamePasswordAuthenticationToken newAuth = new UsernamePasswordAuthenticationToken(
-                    userDetails,
+                    user,
                     null,
-                    userDetails.getAuthorities()
+                    authorities
             );
             SecurityContextHolder.getContext().setAuthentication(newAuth);
         }

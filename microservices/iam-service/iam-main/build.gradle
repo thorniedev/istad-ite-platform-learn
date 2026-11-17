@@ -9,4 +9,6 @@ dependencies {
     implementation project(':iam-infrastructure')
     implementation project(':iam-rest-api')
     implementation project(':iam-web')
+
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
 }

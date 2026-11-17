@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,6 +19,15 @@ public class RolePersistenceAdapter implements RoleRepositoryPort {
 
     private final RoleSpringDataRepository roleRepository;
     private final RolePersistenceMapper roleMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Role> findAll() {
+        return roleRepository.findAll().stream()
+                .filter(role -> !role.isDeleted())
+                .map(roleMapper::toDomain)
+                .toList();
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -43,5 +53,11 @@ public class RolePersistenceAdapter implements RoleRepositoryPort {
         RoleJpaEntity entity = roleMapper.toEntity(role);
         RoleJpaEntity saved = roleRepository.save(entity);
         return roleMapper.toDomain(saved);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Role role) {
+        roleRepository.deleteById(role.getId());
     }
 }

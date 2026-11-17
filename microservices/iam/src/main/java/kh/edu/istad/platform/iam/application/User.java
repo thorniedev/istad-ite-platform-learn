@@ -1,5 +1,9 @@
 package kh.edu.istad.platform.iam.application;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,6 +17,7 @@ import java.util.Set;
 @Entity
 @Table(name = "users")
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class User {
 
     @Id
@@ -25,6 +30,8 @@ public class User {
 
     private String email;
 
+    @JsonProperty("emailVerified")
+    @JsonAlias({"emailVerified", "isEmailVerified"})
     private boolean emailVerified;
 
     private String familyName;
@@ -41,18 +48,34 @@ public class User {
 
     private String phoneNumber;
 
+    @JsonIgnore
     private String password;
 
+    @JsonProperty("phoneNumberVerified")
+    @JsonAlias({"phoneNumberVerified", "isPhoneNumberVerified"})
     private boolean phoneNumberVerified;
 
-    private boolean isAccountNonExpired;
+    @JsonProperty("isAccountNonExpired")
+    @JsonAlias({"accountNonExpired", "isAccountNonExpired"})
+    @Builder.Default
+    private boolean isAccountNonExpired = true;
 
-    private boolean isAccountNonLocked;
+    @JsonProperty("isAccountNonLocked")
+    @JsonAlias({"accountNonLocked", "isAccountNonLocked"})
+    @Builder.Default
+    private boolean isAccountNonLocked = true;
 
-    private boolean isCredentialsNonExpired;
+    @JsonProperty("isCredentialsNonExpired")
+    @JsonAlias({"credentialsNonExpired", "isCredentialsNonExpired"})
+    @Builder.Default
+    private boolean isCredentialsNonExpired = true;
 
-    private boolean isEnabled;
+    @JsonProperty("isEnabled")
+    @JsonAlias({"enabled", "isEnabled"})
+    @Builder.Default
+    private boolean isEnabled = true;
 
+    @JsonIgnore
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "users_permissions",
@@ -61,6 +84,7 @@ public class User {
     )
     private Set<Permission> permissions;
 
+    @JsonIgnore
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "users_roles",

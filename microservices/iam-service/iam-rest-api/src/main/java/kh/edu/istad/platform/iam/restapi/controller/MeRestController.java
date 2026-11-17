@@ -35,6 +35,7 @@ public class MeRestController {
                 result.givenName() + " " + result.familyName(),
                 result.locale(),
                 result.enabled(),
+                null, // pictureUrl
                 Collections.emptyList(),
                 result.createdAt(),
                 result.createdAt()

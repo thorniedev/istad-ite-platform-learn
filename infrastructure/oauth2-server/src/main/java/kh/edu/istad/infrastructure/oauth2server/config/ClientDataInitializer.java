@@ -1,5 +1,7 @@
 package kh.edu.istad.infrastructure.oauth2server.config;
 
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 

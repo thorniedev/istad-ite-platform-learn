@@ -5,7 +5,9 @@ import kh.edu.istad.platform.iam.application.port.out.UserRepositoryPort;
 import kh.edu.istad.platform.iam.application.usecase.user.GetUserAuthoritiesUseCase;
 import kh.edu.istad.platform.iam.domain.model.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
+@Component
 @RequiredArgsConstructor
 public class LoadUserForAuthenticationUseCase {
 

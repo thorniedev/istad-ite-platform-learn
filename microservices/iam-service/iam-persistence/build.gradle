@@ -6,11 +6,13 @@ dependencies {
 
     implementation project(':iam-domain:iam-application-service')
 
-    // Spring Data JPA & Database
+    // Spring Data JPA and Database
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation libs.spring.boot.starter.liquibase
     implementation 'org.liquibase:liquibase-core'
     runtimeOnly 'org.postgresql:postgresql'
 
-    // JSONB support for Identity attributes in Hibernate 6
+    // JSONB support for Identity attributes in Hibernate
     implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
 }

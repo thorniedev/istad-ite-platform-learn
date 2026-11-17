@@ -8,12 +8,14 @@ import kh.edu.istad.platform.iam.domain.model.UserPermission;
 import kh.edu.istad.platform.iam.domain.model.UserRole;
 import kh.edu.istad.platform.iam.domain.service.EffectivePermissionCalculator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+@Component
 @RequiredArgsConstructor
 public class GetUserAuthoritiesUseCase {
 

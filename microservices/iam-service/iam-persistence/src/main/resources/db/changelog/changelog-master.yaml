@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/data/005-seed-roles-and-permissions.sql
   - include:
       file: db/changelog/ddl/006-create-oauth2-authorization-tables.sql
+  - include:
+      file: db/changelog/ddl/007-create-audit-and-login-history-tables.sql
