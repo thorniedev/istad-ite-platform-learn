@@ -52,3 +52,4 @@ project_tree.txt
 *.local
 env.sh
 .envenv.sh
+deployment/vault/init-keys.json

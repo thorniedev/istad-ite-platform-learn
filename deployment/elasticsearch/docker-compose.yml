@@ -1,0 +1,44 @@
+services:
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: minio
+    restart: unless-stopped
+    ports:
+      - "9010:9000"   # Host 9010 -> Internal 9000 (S3 API)
+      - "9011:9001"   # Host 9011 -> Internal 9001 (Web Console)
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BROWSER_REDIRECT_URL: http://localhost:9011
+    volumes:
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - ite-net
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  minio-init:
+    image: cgr.dev/chainguard/minio-client:latest
+    container_name: minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    networks:
+      - ite-net
+    environment:
+      MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000
+    command: mb --ignore-existing local/images
+
+volumes:
+  minio-data:
+    name: minio-data
+    driver: local
+
+networks:
+  ite-net:
+    external: true
