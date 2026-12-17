@@ -53,3 +53,4 @@ project_tree.txt
 env.sh
 .envenv.sh
 deployment/vault/init-keys.json
+deployment/kafka-cluster/*/data/
