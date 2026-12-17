@@ -25,7 +25,7 @@ dependencies {
     implementation 'kh.edu.istad:order-application-service'
     implementation 'kh.edu.istad:order-service-client'
     implementation 'kh.edu.istad:order-service-persistence'
-    implementation 'kh.edu.istad:order-service-message'
+    implementation 'kh.edu.istad:order-service-messaging'
     implementation 'kh.edu.istad:order-service-restapi'
 
 
