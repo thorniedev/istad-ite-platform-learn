@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     BAKONG_MERCHANT_CITY: str = "Phnom Penh"
     BAKONG_PHONE_NUMBER: str = ""
 
+    # IAM Service
+    IAM_ISSUER_URL: str = ""
+    IAM_CLIENT_ID: str = ""
+    IAM_CLIENT_SECRET: str = ""
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

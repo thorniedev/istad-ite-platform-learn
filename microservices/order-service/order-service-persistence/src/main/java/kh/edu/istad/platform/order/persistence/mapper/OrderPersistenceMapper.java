@@ -48,8 +48,8 @@ public interface OrderPersistenceMapper {
     Order orderEntityToOrder(OrderEntity orderEntity);
 
     // Value Object <-> Entity Converters for MapStruct
-    default OrderId mapOrderId(String id) {
-        return id != null ? new OrderId(UUID.fromString(id)) : null;
+    default OrderId mapOrderId(UUID id) {
+        return id != null ? new OrderId(id) : null;
     }
     default String mapOrderId(OrderId orderId) {
         return orderId != null && orderId.value() != null ? orderId.value().toString() : null;

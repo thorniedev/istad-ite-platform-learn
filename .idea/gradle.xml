@@ -81,6 +81,11 @@
                   <project path="$PROJECT_DIR$/microservices/media-service/media-service-storage" />
                 </projects>
               </build>
+              <build path="$PROJECT_DIR$/microservices/notification-service" name="notification-service">
+                <projects>
+                  <project path="$PROJECT_DIR$/microservices/notification-service" />
+                </projects>
+              </build>
               <build path="$PROJECT_DIR$/microservices/order-service" name="order-service">
                 <projects>
                   <project path="$PROJECT_DIR$/microservices/order-service" />
@@ -153,6 +158,7 @@
             <option value="$PROJECT_DIR$/microservices/media-service/media-service-persistence" />
             <option value="$PROJECT_DIR$/microservices/media-service/media-service-restapi" />
             <option value="$PROJECT_DIR$/microservices/media-service/media-service-storage" />
+            <option value="$PROJECT_DIR$/microservices/notification-service" />
             <option value="$PROJECT_DIR$/microservices/order-service" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-client" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain" />

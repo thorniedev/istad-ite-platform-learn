@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.schemas.payment_schema import CreatePaymentRequest, PaymentResponse
 from app.services.payment_service import PaymentService
+from app.core.security import require_scope, get_access_token
 
 from fastapi.responses import Response
 from app.services.bakong_service import BakongService
@@ -19,6 +20,7 @@ settings = get_settings()
 async def create_checkout_session(
         req: CreatePaymentRequest,
         db: AsyncSession = Depends(get_db),
+        _claims: dict = Depends(require_scope("payment.write")),
 ):
     service = PaymentService(db)
     return await service.create_checkout_session(req)
@@ -29,6 +31,7 @@ async def create_checkout_session(
 async def create_payment_intent(
         req: CreatePaymentRequest,
         db: AsyncSession = Depends(get_db),
+        _claims: dict = Depends(require_scope("payment.write")),
 ):
     service = PaymentService(db)
     payment, client_secret = await service.create_payment_intent(req)
@@ -37,11 +40,12 @@ async def create_payment_intent(
     return response
 
 
-# ៣. ពិនិត្យស្ថានភាពការទូទាត់តាម Order ID
+# ពិនិត្យស្ថានភាពការទូទាត់តាម Order ID
 @router.get("/orders/{order_id}", response_model=PaymentResponse)
 async def get_payment_by_order(
         order_id: str,
         db: AsyncSession = Depends(get_db),
+        _claims: dict = Depends(require_scope("payment.read")),
 ):
     service = PaymentService(db)
     payment = await service.get_by_order_id(order_id)
@@ -85,6 +89,7 @@ async def stripe_webhook(
 async def create_bakong_khqr(
         req: CreatePaymentRequest,
         db: AsyncSession = Depends(get_db),
+        _claims: dict = Depends(require_scope("payment.write"))
 ):
     service = BakongService(db)
     return await service.create_khqr_payment(req)
@@ -95,6 +100,7 @@ async def get_bakong_qr_image(
         order_id: str,
         style: str = "card",  # "card" = ស៊ុមប័ណ្ណ KHQR, "qr" = តែ QR + Logo កណ្តាល
         db: AsyncSession = Depends(get_db),
+        _claims: dict = Depends(require_scope("payment.read"))
 ):
     service = BakongService(db)
     payment = await service.get_by_order_id(order_id)
@@ -117,6 +123,7 @@ async def get_bakong_qr_image(
 async def verify_bakong_payment(
         order_id: str,
         db: AsyncSession = Depends(get_db),
+        _claims: dict = Depends(require_scope("payment.read"))
 ):
     service = BakongService(db)
     return await service.verify_khqr_payment(order_id)

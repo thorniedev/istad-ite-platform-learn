@@ -10,9 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
-import java.math.BigDecimal;
-import java.util.UUID;
-
 @Component
 @RequiredArgsConstructor
 public class OrderRepositoryImpl implements OrderRepository {
@@ -23,13 +20,17 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public Mono<Order> save(Order order) {
         OrderEntity entity = orderPersistenceMapper.orderToOrderEntity(order);
-        return orderRepository.save(entity)
+        return orderRepository.existsById(entity.getId())
+                .flatMap(exists -> {
+                    entity.setNewRecord(!exists); // true -> INSERT, false -> UPDATE
+                    return orderRepository.save(entity);
+                })
                 .map(orderPersistenceMapper::orderEntityToOrder);
     }
 
     @Override
     public Mono<Order> findById(OrderId orderId) {
-        return orderRepository.findById(orderId.value().toString())
+        return orderRepository.findById(orderId.value())
                 .map(orderPersistenceMapper::orderEntityToOrder);
     }
 }

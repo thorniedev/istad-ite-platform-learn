@@ -41,7 +41,7 @@ spring:
         registration:
           order-client:
             client-id: order-service-client
-            client-secret: y4cGoy82aZH9kciiSo54olxrfbzeu664NTHLAAkl7is
+            client-secret: Z8nnA4qW5pgNrD0N0Ck1i2zfORYRiLpREs5wQ0smVEA
             client-authentication-method: client_secret_basic
             authorization-grant-type: client_credentials
             scope:

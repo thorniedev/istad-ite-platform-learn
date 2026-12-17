@@ -18,9 +18,10 @@ public class OrderKafkaPublisher implements OrderMessagePublisher {
 
     @Override
     public Mono<Void> publishOrderCreated(OrderCreatedEvent event) {
-        String key = event.order().getId().toString();  //Guarantees partition ordering per order
+        String key = event.order().getId().toString();  // Guarantees partition ordering per order
         return Mono.fromFuture(() -> kafkaTemplate.send(TOPIC, key, event))
-                .doOnSuccess(result -> log.info("Published OrderCreatedEvent for orderId={} to partition={}",
+                .doOnSuccess(result ->
+                        log.info("Published OrderCreatedEvent for orderId={} to partition={}",
                         key, result.getRecordMetadata().partition() ))
                 .doOnError(ex -> log.error("Failed to publish OrderCreatedEvent for orderId={}", key, ex))
                 .then();
