@@ -2,19 +2,61 @@ server:
   port: 9000
   servlet:
     session:
+      timeout: 30m # Duration format: 15m, 30m, 1h, 24h
       cookie:
         name: IAM_SESSIONID
+        max-age: 30m
 
 spring:
   application:
     name: iam-service
+  config:
+    import: "vault://"   # "optional:vault://" បើចង់ឱ្យ Server start បានទោះ Vault បិទ
+  threads:
+    threads:
+      virtual:
+        enabled: true
+  cloud:
+    vault:
+      uri: ${VAULT_URI:https://127.0.0.1:8200}
+      authentication: APPROLE   # ឬប្ដូរទៅ TOKEN បើតេស្តលឿន
+      app-role:
+        role-id: ${VAULT_ROLE_ID}
+        secret-id: ${VAULT_SECRET_ID}
+        role: iam-service
+        app-role-path: approle
+      ssl:
+        trust-store: classpath:certs/vault-truststore.p12
+        trust-store-password: changeit
+        trust-store-type: PKCS12
+      kv:
+        enabled: true
+        backend: secret
+        application-name: iam-service
 
     # Configure Redis as the distributed Session Store
   session:
     store-type: redis
+    timeout: 30m # Session cache timeout in Redis
     redis:
-      namespace: istad:iam:sessions
+      namespace: istad:iam:sessions # Matches redisNamespace in RedisSessionConfig
       flush-mode: on_save
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:} #wtgupinmarsmjdez
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -29,29 +71,28 @@ spring:
         registration:
           google:
             provider: google
-            client-id: 478626925484-912fe9oghaj2kt7o0ntu0qfdqigibj1s.apps.googleusercontent.com
-            #${GOOGLE_CLIENT_ID}
-            client-secret: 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 #${GOOGLE_CLIENT_SECRET}
+            client-id: ${GOOGLE_CLIENT_ID} #478626925484-912fe9oghaj2kt7o0ntu0qfdqigibj1s.apps.googleusercontent.com
+            client-secret: ${GOOGLE_CLIENT_SECRET} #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
             scope:
               - openid
               - profile
               - email
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
           github:
             provider: github
-            client-id: ${GITHUB_CLIENT_ID}
-            client-secret: ${GITHUB_CLIENT_SECRET}
+            client-id: ${GITHUB_CLIENT_ID:} #Ov23lizSN8gMHIgfJ4Jk
+            client-secret: ${GITHUB_CLIENT_SECRET:} #a5adcd9e1650c86e42d5693907832ecc17afae00
             scope:
-              - openid
-              - profile
-              - email
+              - read:user
+              - user:email
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
 
 
   datasource:
-    url: jdbc:postgresql://localhost:9543/iam-service
-    username: iteuser
-    password: qwerqwer
+    url: ${DB_URL:jdbc:postgresql://localhost:9543/iam-service} #jdbc:postgresql://localhost:9543/iam-service
+    username: ${DB_USERNAME:iteuser} #iteuser
+    password: ${DB_PASSWORD:qwerqwer} #qwerqwer
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -78,7 +119,15 @@ spring:
 telegram:
   bot-name: ${TELEGRAM_BOT_NAME:iam_auth_bot}
   bot-token: ${TELEGRAM_BOT_TOKEN:9138081605:AAHwnRYk1besm0EBxKkS4GoAKpnkWTMooWc}
-
+app:
+  oauth2:
+    admin-client:
+      secret: ${ADMIN_CLIENT_SECRET:}
+      client-id: ${ADMIN_CLIENT_ID:}
+    jwk:
+      key-id: ${JWT_KEY_ID:}
+      public-key: ${JWT_PUBLIC_KEY:}
+      private-key: ${JWT_PRIVATE_KEY:}
 
 logging:
   level:

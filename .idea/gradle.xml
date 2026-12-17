@@ -16,13 +16,14 @@
                 <projects>
                   <project path="$PROJECT_DIR$/infrastructure" />
                   <project path="$PROJECT_DIR$/infrastructure/config-server" />
-                  <project path="$PROJECT_DIR$/infrastructure/gateway" />
-                  <project path="$PROJECT_DIR$/infrastructure/oauth2-server" />
+                  <project path="$PROJECT_DIR$/infrastructure/gateway-server" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/istad-common" name="istad-common">
                 <projects>
                   <project path="$PROJECT_DIR$/istad-common" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-bom" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-config" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-domain" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-grpc" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-restapi" />
@@ -52,11 +53,6 @@
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-message" />
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-persistence" />
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-restapi" />
-                </projects>
-              </build>
-              <build path="$PROJECT_DIR$/microservices/iam" name="iam">
-                <projects>
-                  <project path="$PROJECT_DIR$/microservices/iam" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/microservices/iam-service" name="iam-service">
@@ -98,15 +94,9 @@
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
                 </projects>
               </build>
-              <build path="$PROJECT_DIR$/microservices/payment-service" name="payment-service">
+              <build path="$PROJECT_DIR$/microservices/pipeline-service" name="pipeline-service">
                 <projects>
-                  <project path="$PROJECT_DIR$/microservices/payment-service" />
-                  <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-domain" />
-                  <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-application-service" />
-                  <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-domain-core" />
-                  <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-main" />
-                  <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-message" />
-                  <project path="$PROJECT_DIR$/microservices/payment-service/payment-service-persistence" />
+                  <project path="$PROJECT_DIR$/microservices/pipeline-service" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/microservices/product-service" name="product-service">
@@ -124,9 +114,10 @@
             <option value="$PROJECT_DIR$/build-logic" />
             <option value="$PROJECT_DIR$/infrastructure" />
             <option value="$PROJECT_DIR$/infrastructure/config-server" />
-            <option value="$PROJECT_DIR$/infrastructure/gateway" />
-            <option value="$PROJECT_DIR$/infrastructure/oauth2-server" />
+            <option value="$PROJECT_DIR$/infrastructure/gateway-server" />
             <option value="$PROJECT_DIR$/istad-common" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-bom" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-config" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-domain" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-grpc" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-restapi" />
@@ -144,7 +135,6 @@
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-message" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-persistence" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-restapi" />
-            <option value="$PROJECT_DIR$/microservices/iam" />
             <option value="$PROJECT_DIR$/microservices/iam-service" />
             <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain" />
             <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain/iam-application-service" />
@@ -172,13 +162,7 @@
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-message" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-persistence" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
-            <option value="$PROJECT_DIR$/microservices/payment-service" />
-            <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-domain" />
-            <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-application-service" />
-            <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-domain/payment-domain-core" />
-            <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-main" />
-            <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-message" />
-            <option value="$PROJECT_DIR$/microservices/payment-service/payment-service-persistence" />
+            <option value="$PROJECT_DIR$/microservices/pipeline-service" />
             <option value="$PROJECT_DIR$/microservices/product-service" />
           </set>
         </option>

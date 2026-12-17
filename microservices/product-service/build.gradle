@@ -1,14 +1,15 @@
 plugins {
     id 'spring-boot-common-conventions'
+    id 'spring-cloud-common-conventions'
 }
 
-repositories {
-        mavenCentral()
-        maven {
-            name = 'buf'
-            url 'https://buf.build/gen/maven'
-        }
-}
+//repositories {
+//        //mavenCentral()
+//        maven {
+//            name = 'buf'
+//            url 'https://buf.build/gen/maven'
+//        }
+//}
 
 dependencies {
 
@@ -18,6 +19,10 @@ dependencies {
     implementation libs.grpc.server.spring.boot.starter
     implementation libs.grpc.client.spring.boot.starter
     implementation libs.grpc.services
+
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    implementation 'org.springframework.cloud:spring-cloud-starter-consul-discovery'
 
     // Force Protobuf Runtime to match Buf's 4.36.2 gencode:
     implementation 'com.google.protobuf:protobuf-java:4.36.2'

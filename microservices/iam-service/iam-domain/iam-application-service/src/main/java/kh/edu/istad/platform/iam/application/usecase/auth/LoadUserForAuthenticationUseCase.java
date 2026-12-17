@@ -17,6 +17,16 @@ public class LoadUserForAuthenticationUseCase {
     public AuthUserResult execute(String usernameOrEmail) {
         User user = userRepository.findByUsernameOrEmail(usernameOrEmail)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + usernameOrEmail));
+
+        // Auto-unlock if temporary brute-force lockout period has expired
+        if (!user.isAccountNonLocked() && user.getLockedUntil() != null
+                && java.time.Instant.now().isAfter(user.getLockedUntil())) {
+            user.setAccountNonLocked(true);
+            user.setFailedLoginAttempts(0);
+            user.setLockedUntil(null);
+            user = userRepository.save(user);
+        }
+
         var authorities = getUserAuthoritiesUseCase.execute(user.getUuid());
         return new AuthUserResult(
                 user.getId(),

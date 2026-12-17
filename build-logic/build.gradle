@@ -1,11 +1,28 @@
+// build-logic/build.gradle
 plugins {
     id 'groovy-gradle-plugin'
 }
 
-repositories {
-    gradlePluginPortal()
-    mavenCentral()
-}
+//repositories {
+//    gradlePluginPortal()
+//    mavenCentral()
+//}
+
+// Optional because already define at settings.gradle
+//repositories {
+//    gradlePluginPortal()
+//    maven {
+//        name = "NexusPublic"
+//        allowInsecureProtocol = true
+//        url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+//                ?: System.getenv("NEXUS_PUBLIC_URL")
+//                ?: "http://localhost:8087/repository/maven-public/")
+//        credentials {
+//            username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+//            password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+//        }
+//    }
+//}
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-gradle-plugin:4.1.1'

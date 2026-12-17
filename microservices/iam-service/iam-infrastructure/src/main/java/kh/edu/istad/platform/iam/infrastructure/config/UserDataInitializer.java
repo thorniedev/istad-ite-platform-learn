@@ -27,14 +27,14 @@ public class UserDataInitializer {
     @Bean
     public ApplicationRunner initUsers() {
         return args -> {
-            // 1. Advance PostgreSQL identity sequences past Liquibase pre-seeded IDs
+            // Advance PostgreSQL identity sequences past Liquibase pre-seeded IDs
             jdbcTemplate.execute("SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM users), 1))");
             jdbcTemplate.execute("SELECT setval(pg_get_serial_sequence('user_roles', 'id'), COALESCE((SELECT MAX(id) FROM user_roles), 1))");
             jdbcTemplate.execute("SELECT setval(pg_get_serial_sequence('roles', 'id'), COALESCE((SELECT MAX(id) FROM roles), 1))");
             jdbcTemplate.execute("SELECT setval(pg_get_serial_sequence('permissions', 'id'), COALESCE((SELECT MAX(id) FROM permissions), 1))");
             jdbcTemplate.execute("SELECT setval(pg_get_serial_sequence('role_permissions', 'id'), COALESCE((SELECT MAX(id) FROM role_permissions), 1))");
 
-            // 2. Seed custom user if not exists
+            // Seed custom user if not exists
             if (!userRepository.existsByUsername("kimchanthorn")) {
                 Role adminRole = roleRepository.findByName("ADMIN").orElse(null);
                 Instant now = Instant.now();

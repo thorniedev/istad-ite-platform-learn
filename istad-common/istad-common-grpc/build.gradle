@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.protobuf)
 }
 
+version = '1.2.0' // Override Default 1.0.5 មកជា 1.2.0 តែលើ grpc
+
 dependencies {
 
     // Export protobuf and gRPC types to any module that imports this library

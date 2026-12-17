@@ -1,74 +1,85 @@
 package kh.edu.istad.platform.iam.infrastructure.adapter;
 
 import kh.edu.istad.platform.iam.application.port.out.MediaUploadPort;
+import kh.edu.istad.platform.iam.infrastructure.client.MediaServiceClient;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class MediaServiceUploadAdapter implements MediaUploadPort {
 
-    @Value("${media.service.url:http://localhost:8086}")
-    private String mediaServiceUrl;
+    private final MediaServiceClient mediaServiceClient;
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
 
     @Value("${server.port:9000}")
     private String serverPort;
 
-    private final RestTemplate restTemplate = new RestTemplate();
-
     @Override
     public String uploadMedia(byte[] data, String originalFileName, String contentType, String folderPrefix) {
-        // Attempt 1: Upload via microservices/media-service and MinIO
+        // Attempt 1: Upload via media-service and MinIO S3
         try {
-            String presignEndpoint = mediaServiceUrl + "/api/v1/media/presigned-upload";
+            String effectiveContentType = (contentType != null && !contentType.isBlank()) ? contentType : "image/png";
+            if ("image/jpg".equalsIgnoreCase(effectiveContentType)) {
+                effectiveContentType = "image/jpeg";
+            }
+            String effectiveFileName = (originalFileName != null && !originalFileName.isBlank()) ? originalFileName : "upload.png";
+            String effectiveFolder = (folderPrefix != null && !folderPrefix.isBlank()) ? folderPrefix : "avatars";
+
             Map<String, Object> presignReq = Map.of(
-                    "originalFileName", originalFileName != null ? originalFileName : "upload.png",
-                    "contentType", contentType != null ? contentType : "image/png",
+                    "originalFileName", effectiveFileName,
+                    "contentType", effectiveContentType,
                     "fileSize", (long) data.length,
                     "targetBucket", "PUBLIC_MEDIA",
-                    "folderPrefix", folderPrefix
+                    "folderPrefix", effectiveFolder
             );
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(presignReq, headers);
+            Map<String, Object> presignResp = mediaServiceClient.requestPresignedUpload("iam-service", presignReq);
+            if (presignResp != null && presignResp.containsKey("uploadUrl") && presignResp.containsKey("mediaId")) {
+                String mediaId = String.valueOf(presignResp.get("mediaId"));
+                String uploadUrl = String.valueOf(presignResp.get("uploadUrl"));
 
-            ResponseEntity<Map> presignResp = restTemplate.postForEntity(presignEndpoint, entity, Map.class);
-            if (presignResp.getStatusCode().is2xxSuccessful() && presignResp.getBody() != null) {
-                String mediaId = String.valueOf(presignResp.getBody().get("mediaId"));
-                String uploadUrl = String.valueOf(presignResp.getBody().get("uploadUrl"));
+                HttpRequest uploadRequest = HttpRequest.newBuilder()
+                        .uri(URI.create(uploadUrl))
+                        .header("Content-Type", effectiveContentType)
+                        .PUT(HttpRequest.BodyPublishers.ofByteArray(data))
+                        .build();
 
-                // Put file bytes to MinIO uploadUrl
-                HttpHeaders putHeaders = new HttpHeaders();
-                putHeaders.setContentType(MediaType.parseMediaType(contentType != null ? contentType : "image/png"));
-                HttpEntity<byte[]> putEntity = new HttpEntity<>(data, putHeaders);
-                restTemplate.exchange(uploadUrl, HttpMethod.PUT, putEntity, Void.class);
-
-                // Confirm upload with media-service
-                String confirmEndpoint = mediaServiceUrl + "/api/v1/media/" + mediaId + "/confirm";
-                ResponseEntity<Map> confirmResp = restTemplate.postForEntity(confirmEndpoint, null, Map.class);
-                if (confirmResp.getStatusCode().is2xxSuccessful() && confirmResp.getBody() != null) {
-                    String publicUrl = String.valueOf(confirmResp.getBody().get("url"));
-                    log.info("Uploaded successfully to media-service: {}", publicUrl);
-                    return publicUrl;
+                HttpResponse<String> s3Response = httpClient.send(uploadRequest, HttpResponse.BodyHandlers.ofString());
+                if (s3Response.statusCode() < 400) {
+                    Map<String, Object> confirmResp = mediaServiceClient.confirmUpload(mediaId, "iam-service");
+                    if (confirmResp != null && confirmResp.containsKey("url")) {
+                        String publicUrl = String.valueOf(confirmResp.get("url"));
+                        log.info("Uploaded successfully to media-service: {}", publicUrl);
+                        return publicUrl;
+                    }
+                } else {
+                    log.warn("MinIO returned HTTP {}: {}", s3Response.statusCode(), s3Response.body());
                 }
             }
         } catch (Exception ex) {
-            log.warn("media-service at {} not reachable: {}. Using resilient local storage fallback.", mediaServiceUrl, ex.getMessage());
+            log.warn("media-service upload failed ({}). Using resilient local fallback.", ex.getMessage());
         }
 
-        // Attempt 2: Local storage fallback (ensures uploads always succeed without crashing)
+        // Attempt 2: Resilient local fallback (guarantees profile and logo uploads succeed)
         return saveLocally(data, originalFileName, contentType);
     }
 

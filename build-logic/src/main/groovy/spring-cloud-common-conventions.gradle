@@ -1,3 +1,5 @@
+// spring-cloud-common-conventions.gradle
+
 plugins {
     id 'spring-boot-common-conventions'
 }
@@ -11,7 +13,6 @@ dependencyManagement {
 }
 
 dependencies {
-
     // Shared production monitoring & health checking
     implementation libs.findLibrary('spring-boot-starter-actuator').get().get()
 }

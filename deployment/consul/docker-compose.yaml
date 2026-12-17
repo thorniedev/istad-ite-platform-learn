@@ -16,7 +16,8 @@ services:
       - "8600:8600/udp"
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
+    environment:
+      CONSUL_BIND_INTERFACE: eth0
     command: "agent -server -ui -client=0.0.0.0 -data-dir='/consul/data' -node=consul-server -bootstrap-expect=1"
     volumes:
       - consul_vol:/consul/data

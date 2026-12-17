@@ -26,8 +26,9 @@ public class CustomerReactiveRepositoryAdapter implements CustomerRepository {
     @Override
     public Mono<Customer> save(Customer customer) {
         CustomerDocument customerDocument = customerPersistenceMapper.toDocument(customer);
-        Mono<CustomerDocument> result = customerMongoRepository.save(customerDocument);
-        return result.map(customerPersistenceMapper::toDomain);
+        // Mono<CustomerDocument> result = customerMongoRepository.save(customerDocument);
+        return customerMongoRepository.save(customerDocument)
+                .map(customerPersistenceMapper::toDomain);
     }
 
     @Override

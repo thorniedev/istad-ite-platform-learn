@@ -1,22 +1,26 @@
+// java-common-conventions.gradle
 plugins {
     id 'java-library'
 }
 
 group = 'kh.edu.istad'
-version = '1.0.0'
+//version = '1.0.0'
 
 def libs = extensions.getByType(VersionCatalogsExtension)
         .named("libs")
 
 java {
     toolchain {
-        libs.findVersion('java-version').get().requiredVersion.toInteger()
+        languageVersion = JavaLanguageVersion.of(
+                libs.findVersion('java-version').get().requiredVersion.toInteger()
+        )
     }
 }
 
-repositories {
-    mavenCentral()
-}
+// No need it again because now using Proxy Nexus not mavenCentral for all dependencies
+//repositories {
+//    mavenCentral()
+//}
 
 tasks.named('test', Test) {
     useJUnitPlatform()

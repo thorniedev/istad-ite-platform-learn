@@ -1,16 +1,19 @@
+// spring-common-conventions.gradle
 plugins {
     id 'java-library'
     id 'io.spring.dependency-management'
 }
 
 group = 'kh.edu.istad'
-version = '1.0.0'
+//version = '1.0.0'
 
 def libs = extensions.getByType(VersionCatalogsExtension).named("libs")
 
 java {
     toolchain {
-        libs.findVersion('java-version').get().requiredVersion.toInteger()
+        languageVersion = JavaLanguageVersion.of(
+                libs.findVersion('java-version').get().requiredVersion.toInteger()
+        )
     }
 }
 

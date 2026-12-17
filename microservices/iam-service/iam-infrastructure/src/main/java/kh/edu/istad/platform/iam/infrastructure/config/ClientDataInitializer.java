@@ -2,6 +2,7 @@ package kh.edu.istad.platform.iam.infrastructure.config;
 
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -23,9 +24,44 @@ public class ClientDataInitializer {
     private final RegisteredClientRepository registeredClientRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${app.oauth2.admin-client.client-id:}")
+    private String adminClientId;
+
+    @Value("${app.oauth2.admin-client.secret:}")
+    private String adminClientSecret;
+
     @PostConstruct
     public void init() {
+
+        if (registeredClientRepository.findByClientId(adminClientId) == null) {
+            RegisteredClient adminClient = RegisteredClient.withId(UUID.randomUUID().toString())
+                    .clientId(adminClientId)
+                    .clientName("Admin Client for Dynamic Registration")
+                    .clientSecret(passwordEncoder.encode(adminClientSecret))
+                    // Support both HTTP Basic Header and HTTP POST body
+                    .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                    .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST)
+                    // Machine-to-Machine only
+                    .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
+                    // RFC 7591 / 7592 Administrative Scopes
+                    .scope("client.create")
+                    .scope("client.read")
+                    .scope("client.update")
+                    .scope("client.delete")
+                    .clientSettings(ClientSettings.builder()
+                            .requireProofKey(false)              // No PKCE needed for backend daemon
+                            .requireAuthorizationConsent(false)  // No interactive user consent
+                            .build())
+                    .tokenSettings(TokenSettings.builder()
+                            .accessTokenTimeToLive(Duration.ofHours(1))
+                            .accessTokenFormat(OAuth2TokenFormat.SELF_CONTAINED) // JWT
+                            .build())
+                    .build();
+            registeredClientRepository.save(adminClient);
+        }
+
         // Seeded admin client with "client.create" scope for RFC 7591 Dynamic Registration
+        /*
         if (registeredClientRepository.findByClientId("admin-client") == null) {
             RegisteredClient adminClient = RegisteredClient.withId(UUID.randomUUID().toString())
                     .clientId("admin-client")
@@ -40,7 +76,7 @@ public class ClientDataInitializer {
                             .build())
                     .build();
             registeredClientRepository.save(adminClient);
-        }
+        } */
 
         // Pre-seeded front-bff-client for Gateway
 //        if (registeredClientRepository.findByClientId("front-bff-client") == null) {

@@ -11,6 +11,8 @@ dependencies {
     implementation 'kh.edu.istad:customer-service-persistence'
     implementation 'kh.edu.istad:customer-service-restapi'
 
+    implementation 'org.springframework.boot:spring-boot-starter-kafka'
+
     //
     implementation "kh.edu.istad:istad-common-swagger"
 
@@ -22,4 +24,9 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'com.github.ben-manes.caffeine:caffeine'
+
+    implementation 'kh.edu.istad:istad-common-config'
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+
 }

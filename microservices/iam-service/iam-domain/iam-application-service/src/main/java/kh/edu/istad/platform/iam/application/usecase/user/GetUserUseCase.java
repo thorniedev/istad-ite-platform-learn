@@ -15,8 +15,12 @@ public class GetUserUseCase {
     private final UserRepositoryPort userRepository;
 
     public UserResult execute(UUID userUuid) {
-        User user = userRepository.findByUuid(userUuid)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
+        User user = getUser(userUuid);
         return UserResult.from(user);
+    }
+
+    public User getUser(UUID userUuid) {
+        return userRepository.findByUuid(userUuid)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
     }
 }

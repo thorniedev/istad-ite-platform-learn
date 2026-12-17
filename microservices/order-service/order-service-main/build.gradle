@@ -4,7 +4,7 @@ plugins {
 }
 
 repositories {
-    mavenCentral()
+    // mavenCentral()
     maven {
         name = 'buf'
         url 'https://buf.build/gen/maven'
@@ -18,6 +18,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
     implementation 'org.springdoc:springdoc-openapi-starter-webflux-api:3.2.0'
+
+    implementation 'kh.edu.istad:istad-common-config'
 
     implementation 'kh.edu.istad:order-domain-core'
     implementation 'kh.edu.istad:order-application-service'
@@ -41,6 +43,9 @@ dependencies {
 
     implementation libs.spring.cloud.starter.consul.discovery
     implementation libs.spring.cloud.starter.consul.config
+
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+
 
     implementation libs.spring.boot.starter.actuator
 }

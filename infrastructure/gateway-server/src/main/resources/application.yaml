@@ -19,11 +19,11 @@ spring:
           issuer-uri: http://localhost:9000
       client:
         provider:
-          iam-service:
+          front-bff-client: #iam-service:
             issuer-uri: http://localhost:9000
         registration:
           front-bff-client:
-            provider: iam-service
+            provider: front-bff-client #iam-service
             client-id: Ika1g1swEFADETzgPpiEayi2O3hKswh36v8PQdsE7ew
             client-authentication-method: none
             authorization-grant-type: authorization_code

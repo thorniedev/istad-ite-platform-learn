@@ -10,14 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -33,9 +26,15 @@ public class MediaController {
     @PostMapping("/presigned-upload")
     public ResponseEntity<PresignedUploadResponse> requestUpload(
             @AuthenticationPrincipal Jwt jwt,
+            @RequestHeader(value = "X-User-Id", required = false) String headerUserId,
             @Valid @RequestBody CreateUploadRequest request) {
+
+        String ownerId = (jwt != null && jwt.getSubject() != null)
+                ? jwt.getSubject()
+                : (headerUserId != null && !headerUserId.isBlank() ? headerUserId : "iam-service");
+
         CreateUploadCommand command = new CreateUploadCommand(
-                jwt.getSubject(),
+                ownerId,
                 request.originalFileName(),
                 request.contentType(),
                 request.fileSize(),

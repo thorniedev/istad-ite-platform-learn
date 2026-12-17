@@ -1,0 +1,78 @@
+services:
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: rustfs
+    restart: unless-stopped
+    ports:
+      - "9020:9000"   # S3 API Port
+      - "9021:9001"   # RustFS Web Console Port
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: rustfsadmin
+      RUSTFS_SECRET_KEY: rustfsadmin
+    volumes:
+      - rustfs-data:/data
+    networks:
+      - ite-net
+      - kafka-net
+
+  rustfs-init:
+    image: cgr.dev/chainguard/minio-client:latest
+    container_name: rustfs-init
+    restart: on-failure
+    depends_on:
+      - rustfs
+    environment:
+      MC_HOST_rustfs: http://rustfsadmin:rustfsadmin@rustfs:9000
+    command: mb --ignore-existing rustfs/lakehouse
+    networks:
+      - ite-net
+      - kafka-net
+
+  iceberg-rest:
+    image: tabulario/iceberg-rest:1.6.0
+    container_name: iceberg-rest
+    restart: unless-stopped
+    depends_on:
+      - rustfs
+    ports:
+      - "8181:8181"
+    environment:
+      AWS_ACCESS_KEY_ID: rustfsadmin
+      AWS_SECRET_ACCESS_KEY: rustfsadmin
+      AWS_REGION: us-east-1
+      CATALOG_WAREHOUSE: s3://lakehouse/warehouse
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://rustfs:9000
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+    networks:
+      - ite-net
+      - kafka-net
+
+  trino:
+    image: trinodb/trino:467
+    container_name: trino
+    restart: unless-stopped
+    depends_on:
+      - iceberg-rest
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./trino/catalog:/etc/trino/catalog
+    networks:
+      - ite-net
+      - kafka-net
+
+volumes:
+  rustfs-data:
+    name: rustfs-data
+    driver: local
+
+networks:
+  ite-net:
+    external: true
+  kafka-net:
+    external: true

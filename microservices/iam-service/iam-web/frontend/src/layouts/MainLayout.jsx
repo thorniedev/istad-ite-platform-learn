@@ -42,6 +42,8 @@ export default function MainLayout({ user = { name: "System Administrator", emai
         { name: t('nav.roles', 'Roles'), path: '/admin/roles', icon: Shield },
         { name: t('nav.permissions', 'Permissions'), path: '/admin/permissions', icon: Key },
         { name: t('nav.applications', 'Applications'), path: '/admin/clients', icon: AppWindow },
+        { name: t('nav.sessions', 'Active Sessions'), path: '/admin/sessions', icon: Smartphone },
+        { name: t('nav.securityPolicy', 'Security Policy'), path: '/admin/security', icon: Lock },
         { name: t('nav.auditLog', 'Security Audits'), path: '/admin/audit', icon: FileText },
     ];
 
@@ -124,7 +126,8 @@ export default function MainLayout({ user = { name: "System Administrator", emai
                 <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <div className="flex items-center space-x-3 overflow-hidden">
                         {user?.pictureUrl ? (
-                            <img src={user.pictureUrl} alt="Profile" className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+                            <img src={user.pictureUrl} alt="Profile" referrerPolicy="no-referrer" className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+                            // <img src={user.pictureUrl} alt="Profile" className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
                         ) : (
                             <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs shrink-0">
                                 {user?.name ? user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() : 'SA'}

@@ -36,11 +36,14 @@ public class User {
     private boolean phoneNumberVerified;
     private Address address;
 
+    private Instant lockedUntil;
+
     // Security flags
     private boolean enabled;
     private boolean accountNonExpired;
     private boolean accountNonLocked;
     private boolean credentialsNonExpired;
+    private boolean twoFactorEnabled;
     private int failedLoginAttempts;
     private Instant lastLoginAt;
     private Instant passwordChangedAt;

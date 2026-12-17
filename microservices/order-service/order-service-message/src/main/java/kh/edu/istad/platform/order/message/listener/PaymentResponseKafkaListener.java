@@ -14,7 +14,14 @@ public class PaymentResponseKafkaListener {
 
     private final PaymentResponseMessageListener paymentResponseMessageListener;
 
-    @KafkaListener(topics = "payment-events", groupId = "order-service-group")
+    @KafkaListener(
+            topics = "payment-events",
+            groupId = "order-service-group",
+            properties = {
+                    "spring.json.use.type.headers=false",
+                    "spring.json.value.default.type=kh.edu.istad.platform.order.domain.dto.message.PaymentResponseDto"
+            }
+    )
     public void onPaymentEvent(PaymentResponseDto paymentEvent) {
         log.info("Received payment response event for orderId={}, status={}",
                 paymentEvent.orderId(), paymentEvent.paymentStatus());
@@ -26,10 +33,4 @@ public class PaymentResponseKafkaListener {
             paymentResponseMessageListener.paymentCancelled(paymentEvent).block();
         }
     }
-
-//    @KafkaListener(topics = "payment-events", groupId = "order-service-group")
-//    public void onPaymentCompleted(Object paymentEvent) {
-//        log.info("Received payment response event: {}", paymentEvent);
-//        // Delegate to an Input Port (Use Case) in order-application-service to update Order status to PAID
-//    }
 }

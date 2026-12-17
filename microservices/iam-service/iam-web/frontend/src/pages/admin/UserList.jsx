@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plus, Shield, Lock, Unlock } from 'lucide-react';
+import { Search, Plus, Shield, Lock, Unlock, Key } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
@@ -91,13 +91,19 @@ export default function UserList() {
                                         <img
                                             src={u.pictureUrl}
                                             alt={u.name || u.username}
+                                            referrerPolicy="no-referrer"
                                             className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                                            onError={(e) => {
+                                                // Graceful fallback to initials if the external URL ever expires
+                                                e.currentTarget.style.display = 'none';
+                                                e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                            }}
                                         />
-                                    ) : (
-                                        <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 font-bold flex items-center justify-center text-xs shrink-0">
-                                            {(u.name || u.username || 'U').slice(0, 2).toUpperCase()}
-                                        </div>
-                                    )}
+                                    ) : null}
+                                    <div className={`w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-400 font-bold flex items-center justify-center text-xs shrink-0 ${u.pictureUrl ? 'hidden' : ''}`}>
+                                        {(u.name || u.username || 'U').slice(0, 2).toUpperCase()}
+                                    </div>
+
                                     <div>
                                         <p className="font-semibold text-slate-800 dark:text-slate-200">{u.name || u.username}</p>
                                         <p className="text-slate-400 text-[11px]">{u.email}</p>
@@ -136,12 +142,31 @@ export default function UserList() {
                                     </span>
                                 </td>
                                 <td className="py-3 px-4 text-right">
+                                    {/* Enable / Disable Account Button */}
                                     <button
                                         onClick={(e) => toggleLock(u, e)}
-                                        className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg"
+                                        className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition"
                                         title={u.enabled ? 'Disable user' : 'Enable user'}
                                     >
                                         {u.enabled ? <Unlock className="w-4 h-4 text-emerald-600" /> : <Lock className="w-4 h-4 text-red-600" />}
+                                    </button>
+
+                                    {/* 1-Click Reset Password Button */}
+                                    <button
+                                        onClick={async (e) => {
+                                            e.stopPropagation();
+                                            if (!confirm(`Reset password for "${u.name || u.username}"? A temporary password will be generated and emailed.`)) return;
+                                            try {
+                                                const res = await axios.post(`/api/v1/users/${u.uuid}/reset-password`);
+                                                alert(`Temporary password for ${res.data.email}: ${res.data.tempPassword}`);
+                                            } catch (err) {
+                                                alert('Failed to reset password: ' + (err.response?.data?.message || err.message));
+                                            }
+                                        }}
+                                        className="text-slate-400 hover:text-indigo-600 p-1.5 rounded-lg ml-1 transition"
+                                        title="Reset user password"
+                                    >
+                                        <Key className="w-4 h-4 text-indigo-500" />
                                     </button>
                                 </td>
                             </tr>

@@ -127,23 +127,29 @@ export default function AdminOverview() {
                             </tr>
                         ) : (
                             auditLogs.map((log) => (
-                                <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
+                                <tr key={log.uuid || log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
                                     <td className="p-3.5 font-medium text-slate-800 dark:text-slate-200">
-                                            <span className="inline-block px-2 py-0.5 rounded font-mono text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                                {log.action}
-                                            </span>
+            <span className={`inline-block px-2 py-0.5 rounded font-mono text-[10px] ${
+                log.action?.includes('FAIL') || log.action?.includes('TERMINATE') || log.action?.includes('DISABLE')
+                    ? 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                    : log.action?.includes('RESET')
+                        ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+            }`}>
+                {log.action}
+            </span>
                                         {log.details && (
                                             <div className="text-[11px] text-slate-400 mt-0.5 truncate max-w-xs">{log.details}</div>
                                         )}
                                     </td>
                                     <td className="p-3.5 text-slate-600 dark:text-slate-400">
-                                        <span className="font-semibold">{log.targetType || 'SYSTEM'}</span>
-                                        {log.targetId && (
-                                            <span className="block font-mono text-[10px] text-slate-400 truncate max-w-[140px]">{log.targetId}</span>
+                                        <span className="font-semibold">{log.category || 'SECURITY'}</span>
+                                        {log.targetUser && (
+                                            <span className="block font-mono text-[10px] text-slate-400 truncate max-w-[140px]">@{log.targetUser}</span>
                                         )}
                                     </td>
                                     <td className="p-3.5 font-medium text-slate-700 dark:text-slate-300">
-                                        {log.performedBy || 'System'}
+                                        {log.actor || 'System'}
                                     </td>
                                     <td className="p-3.5 font-mono text-slate-500">
                                         {log.ipAddress || '127.0.0.1'}
@@ -153,6 +159,34 @@ export default function AdminOverview() {
                                     </td>
                                 </tr>
                             ))
+                        //     auditLogs.map((log) => (
+                        //         <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
+                        //             <td className="p-3.5 font-medium text-slate-800 dark:text-slate-200">
+                        //                     <span className="inline-block px-2 py-0.5 rounded font-mono text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        //                         {log.action}
+                        //                     </span>
+                        //                 {log.details && (
+                        //                     <div className="text-[11px] text-slate-400 mt-0.5 truncate max-w-xs">{log.details}</div>
+                        //                 )}
+                        //             </td>
+                        //             <td className="p-3.5 text-slate-600 dark:text-slate-400">
+                        //                 <span className="font-semibold">{log.targetType || 'SYSTEM'}</span>
+                        //                 {log.targetId && (
+                        //                     <span className="block font-mono text-[10px] text-slate-400 truncate max-w-[140px]">{log.targetId}</span>
+                        //                 )}
+                        //             </td>
+                        //             <td className="p-3.5 font-medium text-slate-700 dark:text-slate-300">
+                        //                 {log.performedBy || 'System'}
+                        //             </td>
+                        //             <td className="p-3.5 font-mono text-slate-500">
+                        //                 {log.ipAddress || '127.0.0.1'}
+                        //             </td>
+                        //             <td className="p-3.5 text-slate-400">
+                        //                 {formatDate(log.timestamp)}
+                        //             </td>
+                        //         </tr>
+                        //     ))
+
                         )}
                         </tbody>
                     </table>

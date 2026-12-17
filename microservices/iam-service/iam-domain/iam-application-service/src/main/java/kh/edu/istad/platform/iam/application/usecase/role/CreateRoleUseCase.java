@@ -15,11 +15,16 @@ public class CreateRoleUseCase {
     private final RoleRepositoryPort roleRepository;
 
     public Role execute(String name, String description) {
+        return execute(name, description, "ADMIN");
+    }
+
+    public Role execute(String name, String description, String createdBy) {
         String roleName = name.trim().toUpperCase();
         if (roleRepository.findByName(roleName).isPresent()) {
             throw new IllegalArgumentException("Role already exists: " + roleName);
         }
 
+        String author = (createdBy != null && !createdBy.isBlank()) ? createdBy : "ADMIN";
         Instant now = Instant.now();
         Role role = Role.builder()
                 .uuid(UUID.randomUUID())
@@ -28,7 +33,9 @@ public class CreateRoleUseCase {
                 .isSystem(false)
                 .isActive(true)
                 .createdAt(now)
+                .createdBy(author)
                 .updatedAt(now)
+                .updatedBy(author)
                 .build();
 
         return roleRepository.save(role);

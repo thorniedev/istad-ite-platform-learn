@@ -75,6 +75,9 @@ public class UserJpaEntity {
     @Column(name = "phone_number_verified", nullable = false)
     private boolean phoneNumberVerified;
 
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
     @Embedded
     private AddressEmbeddable address;
 
@@ -89,6 +92,9 @@ public class UserJpaEntity {
 
     @Column(name = "credentials_non_expired", nullable = false)
     private boolean credentialsNonExpired;
+
+    @Column(name = "two_factor_enabled", nullable = false)
+    private boolean twoFactorEnabled;
 
     @Column(name = "failed_login_attempts", nullable = false)
     private int failedLoginAttempts;

@@ -4,16 +4,49 @@ server:
 spring:
   application:
     name: customer-service
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094,localhost:9096
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        spring.json.add.type.headers: false
+
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:9000
+      client:
+        registration:
+          customer-client:
+            client-id: customer-service-client
+            client-secret: S3aE6B_iVGbOeLQ6rM6qXdYRY_nj32X-YmvLX4bj2Jw
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: client_credentials
+            scope:
+              - config.read
+              - customer.read
+              - customer.write
+        provider:
+          customer-client:
+            token-uri: http://localhost:9000/oauth2/token
 
   config:
-    import: "optional:consul:localhost:8500"
-
+    import:
+     - "consul:localhost:8500"
+     - "configserver:"
   cloud:
+    config:
+      fail-fast: true
+      profile: dev
+      oauth2:
+        registration-id: customer-client
+      discovery:
+        enabled: true
+        service-id: config-server
     consul:
       host: 127.0.0.1
       port: 8500
@@ -23,15 +56,23 @@ spring:
         prefer-ip-address: true
         service-name: customer-service
         instance-id: ${spring.application.name}-${random.value}
+      config:
+        enabled: true
+        format: yaml
+        data-key: data
+        watch:
+          enabled: false
 
   mongodb:
-    password: admin
-    port: 27018
-    authentication-database: admin
-    username: mongo
-    database: db_customer
-    host: localhost
+    password: ${mongodb.password}
+    port: ${mongodb.port}
+    authentication-database: ${mongodb.authentication-database}
+    username: ${mongodb.username}
+    database: ${mongodb.database}
+    host: ${mongodb.host}
 
 logging:
   level:
     io.netty.resolver.dns.DnsServerAddressStreamProviders: OFF
+    org.springframework.security.oauth2: DEBUG
+    org.springframework.web.reactive.function.client: DEBUG

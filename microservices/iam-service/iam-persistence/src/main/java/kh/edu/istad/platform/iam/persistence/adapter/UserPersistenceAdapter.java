@@ -99,6 +99,8 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
                 existing.setAccountNonLocked(user.isAccountNonLocked());
                 existing.setAccountNonExpired(user.isAccountNonExpired());
                 existing.setCredentialsNonExpired(user.isCredentialsNonExpired());
+                existing.setTwoFactorEnabled(user.isTwoFactorEnabled());
+
 
                 // Password & profile
                 if (user.getPasswordHash() != null) {
@@ -125,6 +127,8 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
                 existing.setLastLoginAt(user.getLastLoginAt());
                 existing.setPasswordChangedAt(user.getPasswordChangedAt());
                 existing.setDeleted(user.isDeleted());
+                existing.setEmailVerified(user.isEmailVerified());
+                existing.setLockedUntil(user.getLockedUntil());
                 existing.setDeletedAt(user.getDeletedAt());
                 existing.setDeletedBy(user.getDeletedBy());
                 existing.setUpdatedAt(Instant.now());

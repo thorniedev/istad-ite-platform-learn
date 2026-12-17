@@ -39,6 +39,7 @@ public class AuthSessionController {
                             "email", user.getEmail(),
                             "name", user.getFullName(),
                             "pictureUrl", user.getPictureUrl() != null ? user.getPictureUrl() : "",
+                            "twoFactorEnabled", user.isTwoFactorEnabled(),
                             "roles", roles,
                             "permissions", auth.effectivePermissions()
                     ));

@@ -1,7 +1,28 @@
 plugins {
     id 'java-common-conventions'
     //alias(libs.plugins.java.common.conventions)
+    //id 'maven-publish'
 }
+
+//version = "1.0.0"
+//
+//publishing {
+//    repositories {
+//        maven {
+//            name = "GitHubPackages"
+//            url = uri("https://maven.pkg.github.com/thorniedev/istad-ite-platform-learn")
+//            credentials {
+//                username = providers.gradleProperty("gpr.user").getOrNull() ?: System.getenv("GITHUB_ACTOR")
+//                password = providers.gradleProperty("gpr.key").getOrNull() ?: System.getenv("GITHUB_TOKEN")
+//            }
+//        }
+//    }
+//    publications {
+//        gpr(MavenPublication) {
+//            from(components.java)
+//        }
+//    }
+//}
 
 dependencies {
 

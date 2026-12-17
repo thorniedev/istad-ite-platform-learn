@@ -18,6 +18,7 @@ public class UnlockUserUseCase {
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userUuid));
         user.setAccountNonLocked(true);
         user.setFailedLoginAttempts(0);
+        user.setLockedUntil(null);
         userRepository.save(user);
     }
 }

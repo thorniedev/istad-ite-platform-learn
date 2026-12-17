@@ -1,9 +1,25 @@
 server:
-  port: 8085  # HTTP MVC port
+  port: 8088  # HTTP MVC port
 
 spring:
   application:
     name: product-service
+  autoconfigure:
+    exclude:
+      - net.devh.boot.grpc.server.autoconfigure.GrpcMetadataConsulConfiguration
+  cloud:
+    consul:
+      host: 127.0.0.1
+      port: 8500
+      discovery:
+        service-name: product-service
+        instance-id: ${spring.application.name}:${server.port}
+        ip-address: 127.0.0.1
+        prefer-ip-address: true
+        health-check-url: http://host.docker.internal:${server.port}/actuator/health
+        # កំណត់ gRPC port ក្នុង Consul metadata ដោយផ្ទាល់ជំនួសឱ្យ Class ខាងលើ
+        metadata:
+          gRPC_port: 50051
 
   datasource:
     url: jdbc:postgresql://localhost:9543/product_db
@@ -20,12 +36,10 @@ spring:
 
 grpc:
   server:
-    port: 9095          # Dedicated gRPC Netty port
+    port: 50051  # Dedicated gRPC Netty port
     reflection-service-enabled: true
   client:
     product-service:
-      address: 'static://localhost:9095'
+      address: 'static://localhost:50051'
       negotiation-type: plaintext
-
-
 # Run this gRPC server with:

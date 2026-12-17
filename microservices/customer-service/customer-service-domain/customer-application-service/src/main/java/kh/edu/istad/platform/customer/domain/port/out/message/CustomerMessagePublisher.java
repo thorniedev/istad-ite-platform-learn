@@ -1,4 +1,4 @@
-package kh.edu.istad.platform.customer.domain.port.out;
+package kh.edu.istad.platform.customer.domain.port.out.message;
 
 import kh.edu.istad.platform.customer.domain.event.CustomerCreatedEvent;
 import reactor.core.publisher.Mono;

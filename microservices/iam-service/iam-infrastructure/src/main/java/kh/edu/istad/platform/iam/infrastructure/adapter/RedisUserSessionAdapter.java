@@ -2,34 +2,26 @@ package kh.edu.istad.platform.iam.infrastructure.adapter;
 
 import kh.edu.istad.platform.iam.application.dto.result.UserSessionResult;
 import kh.edu.istad.platform.iam.application.port.out.UserSessionRepositoryPort;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.session.Session;
-import org.springframework.session.FindByIndexNameSessionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class RedisUserSessionAdapter implements UserSessionRepositoryPort {
 
     private final FindByIndexNameSessionRepository<? extends Session> sessionRepository;
-
-//    public RedisUserSessionAdapter(
-//            @Autowired(required = false) FindByIndexNameSessionRepository<? extends Session> sessionRepository
-//    ) {
-//        this.sessionRepository = sessionRepository;
-//    }
-
+    private final StringRedisTemplate redisTemplate;
 
     @Override
     public List<UserSessionResult> findActiveSessions(String principal, String currentSessionId) {
-
         Map<String, ? extends Session> sessions = sessionRepository.findByPrincipalName(principal);
         if (sessions == null || sessions.isEmpty()) {
             return Collections.emptyList();
@@ -65,10 +57,30 @@ public class RedisUserSessionAdapter implements UserSessionRepositoryPort {
         resultList.sort((a, b) -> {
             if (a.current()) return -1;
             if (b.current()) return 1;
-            return a.lastAccessedTime().compareTo(b.lastAccessedTime());
+            return b.lastAccessedTime().compareTo(a.lastAccessedTime());
         });
 
         return resultList;
+    }
+
+    @Override
+    public List<UserSessionResult> findAllActiveSessions() {
+        List<UserSessionResult> allSessions = new ArrayList<>();
+        try {
+            // Match any principal index key regardless of namespace
+            Set<String> keys = redisTemplate.keys("*index*PRINCIPAL_NAME_INDEX_NAME:*");
+            if (keys != null && !keys.isEmpty()) {
+                for (String key : keys) {
+                    String principal = key.substring(key.lastIndexOf(':') + 1);
+                    allSessions.addAll(findActiveSessions(principal, null));
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("Could not scan Redis principal index: {}", ex.getMessage());
+        }
+
+        allSessions.sort((a, b) -> b.lastAccessedTime().compareTo(a.lastAccessedTime()));
+        return allSessions;
     }
 
     @Override

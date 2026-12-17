@@ -1,0 +1,22 @@
+{
+  "name": "db2-orders-sink",
+  "config": {
+    "connector.class": "io.debezium.connector.jdbc.JdbcSinkConnector",
+    "tasks.max": "1",
+    "topics": "pg_server.public.orders",
+    "connection.url": "jdbc:db2://db2-db:50000/orderdb",
+    "connection.username": "db2inst1",
+    "connection.password": "Db2Password123",
+    "table.name.format": "ORDERS",
+    "insert.mode": "upsert",
+    "primary.key.mode": "record_key",
+    "primary.key.fields": "id",
+    "schema.evolution": "none",
+    "quote.identifiers": "false",
+    "delete.enabled": "true",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "none"
+  }
+}

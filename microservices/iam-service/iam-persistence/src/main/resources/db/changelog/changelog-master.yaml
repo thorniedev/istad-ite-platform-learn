@@ -13,3 +13,11 @@ databaseChangeLog:
       file: db/changelog/ddl/006-create-oauth2-authorization-tables.sql
   - include:
       file: db/changelog/ddl/007-create-audit-and-login-history-tables.sql
+  - include:
+      file: db/changelog/ddl/008-add-two-factor-to-users.sql
+  - include:
+      file: db/changelog/ddl/009-create-system-security-settings-table.sql
+  - include:
+      file: db/changelog/ddl/010-create-oauth2-jwk-keys-table.sql
+  - include:
+      file: db/changelog/ddl/011-add-locked-until-to-users.sql

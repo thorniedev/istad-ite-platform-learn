@@ -8,8 +8,11 @@ public interface UserSessionRepositoryPort {
 
     List<UserSessionResult> findActiveSessions(String principal, String currentSessionId);
 
+    List<UserSessionResult> findAllActiveSessions();
+
     void terminateSession(String sessionId);
 
     void terminateAllSessions(String principal, String exceptSessionId);
+
 
 }

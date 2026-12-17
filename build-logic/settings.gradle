@@ -1,21 +1,49 @@
+// build-logic/settings.gradle
 pluginManagement {
     repositories {
         gradlePluginPortal()
-        mavenCentral()
+        //mavenCentral()
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                    ?: "http://localhost:8087/repository/maven-public/")
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
     }
 }
 dependencyResolutionManagement {
     repositories {
         gradlePluginPortal()
-        mavenCentral()
+        // mavenCentral()
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                    ?: "http://localhost:8087/repository/maven-public/")
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
+
+        // For ProtoBuf Repository
         maven {
             name = 'buf'
             url = 'https://buf.build/gen/maven'
         }
+
     }
+
+    // for version catalog
     versionCatalogs {
         libs{
             from(files("../gradle/libs.versions.toml"))
         }
     }
+
 }
+rootProject.name = "build-logic"

@@ -5,6 +5,7 @@ import kh.edu.istad.platform.iam.application.port.out.IdentityRepositoryPort;
 import kh.edu.istad.platform.iam.application.port.out.UserRepositoryPort;
 import kh.edu.istad.platform.iam.domain.model.Identity;
 import kh.edu.istad.platform.iam.domain.model.User;
+import kh.edu.istad.platform.iam.domain.valueobject.SocialProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -44,6 +45,17 @@ public class GetLinkedAccountsUseCase {
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + identifier));
         } catch (IllegalArgumentException e) {
             return userRepository.findByUsernameOrEmail(identifier)
+                    .or(() -> userRepository.findByEmail(identifier))
+                    .or(() -> {
+                        // Resilient fallback: identifier might be a social providerSubject (e.g. Google numeric sub ID)
+                        for (SocialProvider p : SocialProvider.values()) {
+                            var match = identityRepository.findByProviderAndProviderSubject(p, identifier);
+                            if (match.isPresent()) {
+                                return userRepository.findById(match.get().getUserId());
+                            }
+                        }
+                        return java.util.Optional.empty();
+                    })
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + identifier));
         }
     }

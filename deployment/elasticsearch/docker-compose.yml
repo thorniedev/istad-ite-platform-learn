@@ -1,44 +1,47 @@
-services:
-  minio:
-    image: cgr.dev/chainguard/minio:latest
-    container_name: minio
-    restart: unless-stopped
-    ports:
-      - "9010:9000"   # Host 9010 -> Internal 9000 (S3 API)
-      - "9011:9001"   # Host 9011 -> Internal 9001 (Web Console)
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      MINIO_BROWSER_REDIRECT_URL: http://localhost:9011
-    volumes:
-      - minio-data:/data
-    command: server /data --console-address ":9001"
-    networks:
-      - ite-net
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 5s
-
-  minio-init:
-    image: cgr.dev/chainguard/minio-client:latest
-    container_name: minio-init
-    depends_on:
-      minio:
-        condition: service_healthy
-    networks:
-      - ite-net
-    environment:
-      MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000
-    command: mb --ignore-existing local/images
-
 volumes:
-  minio-data:
-    name: minio-data
+  es-data:
+    name: es-data
     driver: local
 
 networks:
-  ite-net:
+  kafka-net:
     external: true
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: elasticsearch
+    hostname: elasticsearch
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      - node.name=es-node-1
+      - cluster.name=cdc-es-cluster
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.enrollment.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    networks:
+      - kafka-net
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'" ]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.0
+    container_name: kibana
+    hostname: kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - kafka-net

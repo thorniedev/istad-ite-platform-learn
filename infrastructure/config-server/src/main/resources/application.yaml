@@ -1,31 +1,92 @@
 server:
   port: 8888
+
 spring:
   application:
     name: config-server
-  management:
-    endpoints:
-      web:
-        exposure:
-          include: "health,info,refresh"
-
   profiles:
-    #active: git # (native) config server reads from local file system
-    active: composite # Combines Git + Vault
+    active: vault
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
 
   cloud:
+    consul:
+      host: 127.0.0.1
+      port: 8500
+      discovery:
+        enabled: true
+        service-name: config-server
+        instance-id: ${spring.application.name}:${server.port}
+        ip-address: 127.0.0.1
+        prefer-ip-address: true
+        health-check-url: http://host.docker.internal:${server.port}/actuator/health
+        health-check-interval: 10s
+        deregister: true
     config:
       server:
-        #composite: # for composite profile config server
+        vault:
+          host: 127.0.0.1
+          port: 8200
+          scheme: https
+          backend: secret
+          kv-version: 2
+          default-key: application
+          authentication: APPROLE
+          app-role:
+            role-id: ${VAULT_ROLE_ID}
+            secret-id: ${VAULT_SECRET_ID}
+            role: config-server
+            app-role-path: approle
+          ssl:
+            trust-store: classpath:certs/vault-truststore.p12
+            trust-store-password: changeit
+            trust-store-type: PKCS12
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,refresh"
+
+#  profiles:
+#    active: composite # Options: composite, git, native
+#
+#  cloud:
+#    config:
+#      server:
+#        # 1. Composite Profile Configuration (active when spring.profiles.active: composite)
+#        composite:
+#          - type: git
+#            uri: https://github.com/thorniedev/microservices-configuration.git
+#            username: thorniedev
+#            password: ${GIT_TOKEN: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}
+#            default-label: main
+#            search-paths:
+#              - "{application}"
+#              - "/**"
+#            order: 2
+#          - type: vault
+#            host: 127.0.0.1
+#            port: 8200
+#            scheme: http
+#            order: 1
+#
+#        # 2. Standalone Git Configuration (active when spring.profiles.active: git)
+#        git:
+#          uri: https://github.com/thorniedev/microservices-configuration.git
+#          username: thorniedev
+#          password: ${GIT_TOKEN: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}
+#          default-label: main
+#          search-paths:
+#            - "{application}"
+#            - "/**"
+#
+#        # 3. Local Native Configuration (active when spring.profiles.active: native)
 #        native:
 #          search-locations:
 #            - file:/Users/thornie/Documents/ITE-Gen3/advanced course/istad-ite-platform-learn/configuration-repo/
 #            - file:/Users/thornie/Documents/ITE-Gen3/advanced course/istad-ite-platform-learn/configuration-repo/{application}/
-
-        git:
-          uri: https://github.com/thorniedev/microservices-configuration.git
-          username: thorniedev
-          password: ${GIT_TOKEN}
-          default-label: main
-          search-paths: "/**"
-          order: 2

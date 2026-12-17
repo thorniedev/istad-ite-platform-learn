@@ -40,6 +40,16 @@ public class FindOrProvisionFederatedUserUseCase {
         }).orElseGet(() -> {
             // Not linked yet -> Find or create the user by verified email
             User user = userRepository.findByEmail(command.email().toLowerCase())
+                    .map(existingUser -> {
+                        // If user previously registered normally without verifying email, auto-verify via Google
+                        if (!existingUser.isEmailVerified() && command.emailVerified()) {
+                            existingUser.setEmailVerified(true);
+                            existingUser.setEnabled(true);
+                            existingUser.setUpdatedAt(now);
+                            return userRepository.save(existingUser);
+                        }
+                        return existingUser;
+                    })
                     .orElseGet(() -> createFederatedUser(command, now));
             // Link this social provider identity to the user
             Identity newIdentity = Identity.builder()
@@ -64,8 +74,17 @@ public class FindOrProvisionFederatedUserUseCase {
             return identityRepository.save(newIdentity);
         });
 
+
         User user = userRepository.findById(identity.getUserId())
                 .orElseThrow(() -> new IllegalStateException("User not found for identity"));
+
+        // If user doesn't have a picture yet, sync the Google/GitHub profile picture
+        if ((user.getPictureUrl() == null || user.getPictureUrl().isBlank())
+                && command.pictureUrl() != null && !command.pictureUrl().isBlank()) {
+            user.setPictureUrl(command.pictureUrl());
+            user.setUpdatedAt(now);
+            user = userRepository.save(user);
+        }
 
         // Build full authentication authorities (roles + effective permissions)
         var authoritiesResult = getUserAuthoritiesUseCase.execute(user.getUuid());

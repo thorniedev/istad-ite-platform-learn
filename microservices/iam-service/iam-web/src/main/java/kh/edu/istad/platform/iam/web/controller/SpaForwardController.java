@@ -10,9 +10,12 @@ public class SpaForwardController {
             "/",
             "/login",
             "/register",
+            "/verify-email",
             "/account/**",
             "/admin/**",
-            "/profile/**"
+            "/profile/**",
+            "/verify-2fa",
+            "/forgot-password"
     })
     public String forwardSpa() {
         return "forward:/index.html";
