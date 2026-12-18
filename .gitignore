@@ -54,3 +54,10 @@ env.sh
 .envenv.sh
 deployment/vault/init-keys.json
 deployment/kafka-cluster/*/data/
+
+
+### HashiCorp Vault ###
+deployment/vault/data/
+deployment/vault/logs/
+deployment/vault/audit/
+deployment/vault/file/
