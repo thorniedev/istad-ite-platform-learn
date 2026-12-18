@@ -1,21 +1,41 @@
+// istad-common/settings.gradle
 pluginManagement {
     includeBuild('../build-logic')
 
     repositories {
         gradlePluginPortal()
-        mavenCentral()
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri("http://localhost:8087/repository/maven-public/")
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull()
+                password = providers.gradleProperty("nexus.password").getOrNull()
+            }
+        }
     }
 }
 
 dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
-        mavenCentral()
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri("http://localhost:8087/repository/maven-public/")
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull()
+                password = providers.gradleProperty("nexus.password").getOrNull()
+            }
+        }
     }
+
     versionCatalogs {
         libs{
             from(files("../gradle/libs.versions.toml"))
         }
     }
+
 }
 
 rootProject.name = 'istad-common'
@@ -24,3 +44,7 @@ include 'istad-common-restapi'
 include 'istad-common-swagger'
 include 'istad-common-webflux'
 include 'istad-common-webclient'
+include 'istad-common-grpc'
+include 'istad-common-scalar'
+include 'istad-common-bom'
+include 'istad-common-config'

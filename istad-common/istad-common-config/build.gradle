@@ -1,0 +1,16 @@
+plugins {
+    id 'spring-common-conventions'
+    // id 'spring-cloud-common-conventions'
+}
+
+
+dependencyManagement {
+    imports {
+        mavenBom libs.spring.cloud.bom.get().toString()
+    }
+}
+
+dependencies {
+    api 'org.springframework.cloud:spring-cloud-starter-config'
+    implementation 'org.springframework:spring-web'
+}

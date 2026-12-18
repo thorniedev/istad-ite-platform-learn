@@ -1,0 +1,52 @@
+pluginManagement {
+    includeBuild('../../build-logic')
+
+    repositories {
+        gradlePluginPortal()
+        repositories {
+            gradlePluginPortal() //
+            maven {
+                name = "NexusPublic"
+                allowInsecureProtocol = true
+                url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                        ?: "http://localhost:8087/repository/maven-public/")
+                credentials {
+                    username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                    password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+                }
+            }
+        }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                    ?: "http://localhost:8087/repository/maven-public/"
+            )
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
+    }
+    versionCatalogs {
+        libs{
+            from(files("../../gradle/libs.versions.toml"))
+        }
+    }
+}
+
+rootProject.name = 'iam-service'
+
+include 'iam-domain:iam-application-service'
+include 'iam-domain:iam-domain-core'
+include 'iam-rest-api'
+include 'iam-web'
+include 'iam-infrastructure'
+include 'iam-main'
+include 'iam-persistence'

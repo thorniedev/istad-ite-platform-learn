@@ -1,40 +1,75 @@
 server:
-  port: 3000
+  #port: 3000
+  forward-headers-strategy: framework
 
 spring:
-  http:
-    serviceclient:
-      customers-service:
-          # If running with Consul: http://customer-service
-          # If running directly without Consul: http://localhost:9091
-          base-url: http://customer-service
-
-  security:
-    oauth2:
-      client:
-        registration:
-          customer-client:
-            provider: authorization-server
-            client-id: order-service-client
-            client-secret: secret123
-            authorization-grant-type: client_credentials
-            scope:
-              - customer.read
-              - customer.write
-        provider:
-          authorization-server:
-            issuer-uri: http://localhost:9000
-
   application:
     name: order-service
 
-  config:
-    import: "optional:consul:"
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094,localhost:9096 #localhost:9094 if using external Docker listener
 
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: order-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "kh.edu.istad.*"
+        spring.json.use.type.headers: false
+
+  http:
+    serviceclient:
+      customer-service:
+        # If running with Consul: http://customer-service
+        # If running directly without Consul: http://localhost:9091
+        base-url: http://customer-service
+      business-service:
+        base-url: http://business-service
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
+      client:
+        registration:
+          order-client:
+            client-id: order-service-client
+            client-secret: Z8nnA4qW5pgNrD0N0Ck1i2zfORYRiLpREs5wQ0smVEA
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: client_credentials
+            scope:
+              - config.read
+              - customer.read
+              - customer.write
+        provider:
+          order-client:
+            token-uri: http://localhost:9000/oauth2/token
   profiles:
     active: dev
 
+  config:
+    import:
+      #- "optional:consul:"
+      - "optional:consul:127.0.0.1:8500"
+      #- ":vault://"
+      - "configserver:"
+
   cloud:
+    config:
+      fail-fast: true
+      oauth2:
+        registration-id: order-client
+      discovery:
+        enabled: true
+        service-id: config-server
+
     consul:
       host: 127.0.0.1
       port: 8500
@@ -47,24 +82,41 @@ spring:
         health-check-interval: 10s
         health-check-critical-timeout: 1m
         deregister: true
-
       config:
         enabled: true
         format: yaml
         watch:
-          enabled: true
+          enabled: false
           delay: 5000
           wait-time: 15
-
   r2dbc:
-    url: r2dbc:postgresql://localhost:9543/order_db
-    username: iteuser
-    password: qwerqwer
+    url: ${db.r2dbc.url}
+    username: ${db.r2dbc.username}
+    password: ${db.r2dbc.password}
+#  r2dbc:
+#    url: r2dbc:postgresql://localhost:9543/order_db
+#    username: iteuser
+#    password: qwerqwer
 
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
 logging:
   level:
     org.springframework.security.oauth2: DEBUG
     org.springframework.web.reactive.function.client: DEBUG
+
+grpc:
+  client:
+    product-service:
+      address: 'static://localhost:9095'
+      negotiation-type: plaintext
 
 #  liquibase:
 #    enabled: true

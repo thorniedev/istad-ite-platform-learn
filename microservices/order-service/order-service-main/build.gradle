@@ -3,16 +3,36 @@ plugins {
     id 'spring-cloud-common-conventions'
 }
 
+repositories {
+    // mavenCentral()
+    maven {
+        name = 'buf'
+        url 'https://buf.build/gen/maven'
+    }
+}
+
 dependencies {
 
     implementation "kh.edu.istad:istad-common-swagger"
 
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
+    implementation 'org.springdoc:springdoc-openapi-starter-webflux-api:3.2.0'
+
+    implementation 'kh.edu.istad:istad-common-config'
+
     implementation 'kh.edu.istad:order-domain-core'
-    implementation 'kh.edu.istad:order-service-client'
     implementation 'kh.edu.istad:order-application-service'
+    implementation 'kh.edu.istad:order-service-client'
     implementation 'kh.edu.istad:order-service-persistence'
+    implementation 'kh.edu.istad:order-service-messaging'
+    implementation 'kh.edu.istad:order-service-restapi'
+
+
+    implementation 'com.google.protobuf:protobuf-java:4.36.2'
+
+    //
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
 
     // Schema Migration
     implementation libs.spring.boot.starter.liquibase
@@ -23,6 +43,9 @@ dependencies {
 
     implementation libs.spring.cloud.starter.consul.discovery
     implementation libs.spring.cloud.starter.consul.config
+
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+
 
     implementation libs.spring.boot.starter.actuator
 }

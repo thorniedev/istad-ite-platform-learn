@@ -1,0 +1,46 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: media-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9000
+
+  config:
+    import: optional:file:deployment/minio/.env[.properties]
+
+  datasource:
+    url: jdbc:postgresql://localhost:9543/media
+    username: iteuser
+    password: qwerqwer
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  cloud:
+    consul:
+      host: localhost
+      port: 8500
+      discovery:
+        service-name: ${spring.application.name}
+        instance-id: ${spring.application.name}:${server.port}
+        ip-address: 127.0.0.1
+        prefer-ip-address: true
+        health-check-url: http://host.docker.internal:${server.port}/actuator/health
+        health-check-interval: 10s
+        health-check-critical-timeout: 1m
+        deregister: true
+      config:
+        enabled: false
+
+minio:
+  endpoint: http://localhost:9010
+  public-endpoint: http://localhost:9010
+  #access-key: ${IMAGE_SERVICE_ACCESS_KEY}
+  access-key: IMGSVC995B6FD992EB86
+  #secret-key: ${IMAGE_SERVICE_SECRET_KEY}
+  secret-key: FhEYhoiRKvO3tStIBcMw7pvccIKDlj2ONNe7pK

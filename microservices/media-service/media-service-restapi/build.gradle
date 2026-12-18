@@ -1,0 +1,13 @@
+plugins {
+    id 'spring-common-conventions'
+}
+
+dependencies {
+    implementation project(':media-service-domain:media-application-service')
+    implementation 'kh.edu.istad:istad-common-restapi'
+    implementation libs.spring.boot.starter.webmvc
+    implementation libs.spring.boot.starter.validation
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+}

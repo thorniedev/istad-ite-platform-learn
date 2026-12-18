@@ -1,8 +1,72 @@
+// istad-common/build.gradle
 plugins {
     // id 'java-common-conventions'
-    alias(libs.plugins.java.common.conventions)
+    // alias(libs.plugins.java.common.conventions)
+    // id 'maven-publish'
+    id 'base'
+    id 'java-publication' apply false
 }
 
 dependencies {
 
 }
+
+subprojects {
+
+    apply plugin: 'java-publication'
+    group = 'kh.edu.istad'
+
+    version = "1.0.5" // Default សម្រាប់គ្រប់ Module ដែលមិនកំណត់ខ្លួនឯង
+
+    /*afterEvaluate {
+        version = "1.0.4"
+    }*/
+
+}
+
+//tasks.register('publish') {
+//    dependsOn subprojects.collect { "${it.path}:publish" }
+//}
+
+//version = "1.0.2"
+
+//subprojects {
+//    apply plugin: 'maven-publish'
+//
+//    afterEvaluate {
+//        version = "1.0.3"
+//    }
+//
+//    plugins.withId('java') {
+//        publishing {
+//            repositories {
+//                maven {
+//                    name = "GitHubPackages"
+//                    url = uri("https://maven.pkg.github.com/thorniedev/istad-ite-platform-learn")
+//                    credentials {
+//                        username = providers.gradleProperty("gpr.user").getOrNull() ?: System.getenv("GITHUB_ACTOR")
+//                        password = providers.gradleProperty("gpr.key").getOrNull() ?: System.getenv("GITHUB_TOKEN")
+//                    }
+//                }
+//            }
+//            publications {
+//                gpr(MavenPublication) {
+//                    from(components.java)
+//
+//                    // Resolves BOM-managed dependency versions into the published POM & Gradle metadata
+//                    versionMapping {
+//                        usage('java-api') {
+//                            fromResolutionOf('runtimeClasspath')
+//                        }
+//                        usage('java-runtime') {
+//                            fromResolutionResult()
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
+//}
+//tasks.register('publish') {
+//    dependsOn subprojects.collect { "${it.path}:publish" }
+//}

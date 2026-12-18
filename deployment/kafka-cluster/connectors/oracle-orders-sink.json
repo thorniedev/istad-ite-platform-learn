@@ -1,0 +1,24 @@
+{
+  "name": "oracle-orders-sink",
+  "config": {
+    "connector.class": "io.debezium.connector.jdbc.JdbcSinkConnector",
+    "tasks.max": "1",
+    "topics": "pg_server.public.orders",
+    "connection.url": "jdbc:oracle:thin:@//oracle-db:1521/FREEPDB1",
+    "connection.username": "ite_user",
+    "connection.password": "OraclePassword123",
+    "table.name.format": "ORDERS",
+    "insert.mode": "upsert",
+    "primary.key.mode": "record_key",
+    "primary.key.fields": "id",
+    "schema.evolution": "none",
+    "quote.identifiers": "false",
+    "delete.enabled": "true",
+    "batch.size": "5000",
+    "consumer.override.max.poll.records": "5000",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "none"
+  }
+}

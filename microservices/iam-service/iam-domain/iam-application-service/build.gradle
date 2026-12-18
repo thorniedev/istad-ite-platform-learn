@@ -1,0 +1,14 @@
+plugins {
+    // id 'java-common-conventions'
+    id 'spring-common-conventions'
+}
+
+dependencies {
+
+    api project(':iam-domain:iam-domain-core')
+
+    implementation 'org.springframework:spring-tx'
+
+    compileOnly 'org.projectlombok:lombok:1.18.40'
+    annotationProcessor 'org.projectlombok:lombok:1.18.40'
+}

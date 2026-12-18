@@ -1,15 +1,44 @@
 pluginManagement {
+
     includeBuild('../../build-logic')
 
     repositories {
-        gradlePluginPortal()
-        mavenCentral()
+        gradlePluginPortal() //
+        // mavenCentral()
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                    ?: "http://localhost:8087/repository/maven-public/")
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
     }
 }
 
 dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
-        mavenCentral()
+        // mavenCentral() // this old pull dependencies from direct maven central
+        // 1. ប្រើ Nexus -public តែមួយmavenគត់ (បានទាំង istad-common + Cache ពី Maven Central)
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                            ?: "http://localhost:8087/repository/maven-public/"
+            )
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
+        // 2. ទុក Buf សម្រាប់ gRPC stubs (បើ Service នោះត្រូវការប្រើ Protobuf)[cite: 3]
+        maven {
+            name = "buf"
+            url = uri("https://buf.build/gen/maven")
+        }
     }
     versionCatalogs {
         libs{
