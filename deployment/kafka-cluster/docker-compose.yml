@@ -118,30 +118,41 @@ services:
 
   # 2. Debezium Kafka Connect (Kafka Connect + Debezium Plugins + Avro Converters)
   debezium-connect:
-    image: confluentinc/cp-kafka-connect:7.7.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: custom-debezium-connect:3.7.1-avro8.4.1-ora19
+    #image: confluentinc/cp-kafka-connect:7.7.1
     #image: confluentinc/cp-kafka-connect:8.4.1
     hostname: debezium-connect
     container_name: debezium-connect
     ports:
       - "8083:8083"
     environment:
-      CONNECT_BOOTSTRAP_SERVERS: 'kafka1:9092,kafka2:9092,kafka3:9092'
+
+      BOOTSTRAP_SERVERS: 'kafka1:9092,kafka2:9092,kafka3:9092'
+      GROUP_ID: '1'
+      CONFIG_STORAGE_TOPIC: 'my_connect_configs'
+      OFFSET_STORAGE_TOPIC: 'my_connect_offsets'
+      STATUS_STORAGE_TOPIC: 'my_connect_statuses'
+      KEY_CONVERTER: 'io.confluent.connect.avro.AvroConverter'
+      VALUE_CONVERTER: 'io.confluent.connect.avro.AvroConverter'
+
       CONNECT_REST_ADVERTISED_HOST_NAME: 'debezium-connect'
       CONNECT_REST_PORT: 8083
-      CONNECT_GROUP_ID: '1'
-      CONNECT_CONFIG_STORAGE_TOPIC: 'my_connect_configs'
-      CONNECT_OFFSET_STORAGE_TOPIC: 'my_connect_offsets'
-      CONNECT_STATUS_STORAGE_TOPIC: 'my_connect_statuses'
       CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 3
       CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 3
       CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 3
-      CONNECT_KEY_CONVERTER: 'io.confluent.connect.avro.AvroConverter'
-      CONNECT_VALUE_CONVERTER: 'io.confluent.connect.avro.AvroConverter'
       CONNECT_KEY_CONVERTER_SCHEMA_REGISTRY_URL: 'http://schema-registry:8081'
       CONNECT_VALUE_CONVERTER_SCHEMA_REGISTRY_URL: 'http://schema-registry:8081'
-      CONNECT_PLUGIN_PATH: '/usr/share/java,/usr/share/confluent-hub-components,/etc/kafka-connect/jars'
+      # អានទាំង Debezium + Avro (/kafka/connect) និង ES + Iceberg (/kafka/connect/custom-plugins)
+      CONNECT_PLUGIN_PATH: '/kafka/connect,/kafka/connect/custom-plugins'
+
+      #CONNECT_PLUGIN_PATH: '/usr/share/java,/usr/share/confluent-hub-components,/etc/kafka-connect/jars'
     volumes:
-      - ./connect-plugins:/etc/kafka-connect/jars
+      - ./connect-plugins:/kafka/connect/custom-plugins
+      #- ./connect-plugins:/etc/kafka-connect/jars
+
     depends_on:
       - kafka1
       - kafka2

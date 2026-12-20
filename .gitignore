@@ -61,3 +61,7 @@ deployment/vault/data/
 deployment/vault/logs/
 deployment/vault/audit/
 deployment/vault/file/
+
+
+# Generated React static bundle
+microservices/iam-service/iam-web/src/main/resources/static/

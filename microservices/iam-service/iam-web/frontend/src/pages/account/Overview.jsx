@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    Search, Camera, Key, Smartphone, Clock, Mail,
-    ShieldCheck, ChevronRight, User, ExternalLink
+    Search, Camera,
+    ShieldCheck, ChevronRight, User,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function Overview() {
     const { t } = useTranslation();

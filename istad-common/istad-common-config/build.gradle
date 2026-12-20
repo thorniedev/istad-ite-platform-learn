@@ -1,6 +1,5 @@
 plugins {
     id 'spring-common-conventions'
-    // id 'spring-cloud-common-conventions'
 }
 
 
@@ -13,4 +12,6 @@ dependencyManagement {
 dependencies {
     api 'org.springframework.cloud:spring-cloud-starter-config'
     implementation 'org.springframework:spring-web'
+
+    testImplementation libs.spring.boot.starter.test
 }

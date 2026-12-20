@@ -5,16 +5,17 @@ plugins {
 }
 
 group = 'kh.edu.istad'
-version = '1.0.6'
+version = '1.0.7'
 
 dependencies {
     constraints {
         api project(':istad-common-domain')    // ទាញយក 1.0.5 ដោយស្វ័យប្រវត្តិ
         api project(':istad-common-restapi')   // ទាញយក 1.0.5 ដោយស្វ័យប្រវត្តិ
-        api project(':istad-common-swagger')   // ទាញយក 1.0.5 ដោយស្វ័យប្រវត្តិ
+        api project(':istad-common-openapi')   // ទាញយក 1.0.5 ដោយស្វ័យប្រវត្តិ
         api project(':istad-common-webflux')   // ទាញយក 1.0.5 ដោយស្វ័យប្រវត្តិ
         api project(':istad-common-webclient') // ទាញយក 1.0.5 ដោយស្វ័យប្រវត្តិ
         api project(':istad-common-grpc')      // ទាញយក 1.2.0 ដោយស្វ័យប្រវត្តិ!
         api project(':istad-common-scalar')    // ទាញយក 1.0.5 ដោយស្វ័យប្រវត្តិ
+        api project(':istad-common-config')
     }
 }

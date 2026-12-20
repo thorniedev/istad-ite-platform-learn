@@ -22,7 +22,21 @@ export default function AdminSessions() {
     };
 
     useEffect(() => {
-        loadSessions();
+        const controller = new AbortController();
+
+        axios
+            .get('/api/v1/admin/sessions', { signal: controller.signal })
+            .then((res) => setSessions(res.data || []))
+            .catch((err) => {
+                if (err.code !== 'ERR_CANCELED') {
+                    setActionMsg({ type: 'error', text: 'Failed to load active sessions' });
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+
+        return () => controller.abort();
     }, []);
 
     const handleTerminate = async (sessionId, principal) => {
@@ -79,12 +93,13 @@ export default function AdminSessions() {
                     </p>
                 </div>
                 <button
+                    type="button"
                     onClick={loadSessions}
                     disabled={loading}
-                    className="flex items-center gap-2 px-4 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-2xs self-start"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.98] disabled:opacity-50 transition"
                 >
-                    <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                    Refresh
+                    <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 ${loading ? 'animate-spin' : ''}`} />
+                    <span>Refresh</span>
                 </button>
             </div>
 

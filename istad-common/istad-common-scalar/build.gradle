@@ -4,21 +4,14 @@ plugins {
 
 dependencies {
 
-    // Shared OpenAPI models (Info, Contact, License) for customOpenAPI bean
-    api 'io.swagger.core.v3:swagger-models:2.2.28'
-    api 'io.swagger.core.v3:swagger-annotations:2.2.28'
-
-    // compileOnly allows consuming services to provide whichever web stack they use
+    // compileOnly allows consuming services to supply whichever web stack they use (webmvc OR webflux)
+    compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
     compileOnly libs.spring.boot.starter.webmvc
     compileOnly libs.spring.boot.starter.webflux
-
-    // JSON serialization for configuration options
-    implementation libs.jackson.databind
 
     // Spring Boot Configuration Processor
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
     compileOnly 'org.springframework.boot:spring-boot-configuration-processor'
 
     testImplementation libs.spring.boot.starter.test
-
 }

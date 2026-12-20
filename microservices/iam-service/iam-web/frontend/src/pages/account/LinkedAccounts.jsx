@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, AlertCircle, ExternalLink, Globe } from 'lucide-react';
 import axios from 'axios';

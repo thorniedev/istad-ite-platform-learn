@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { ArrowRight, AtSign, Mail, User } from 'lucide-react';
 import axios from 'axios';
 
@@ -54,14 +54,15 @@ export default function Register() {
     const {
         register,
         handleSubmit,
-        watch,
+        control,
         formState: { errors }
     } = useForm({
         mode: 'onBlur',
         defaultValues: { username: '', email: '', givenName: '', familyName: '', password: '', confirmPassword: '' }
     });
 
-    const password = watch('password');
+    //const password = watch('password');
+    const password = useWatch({ control, name: 'password' });
 
     const onSubmit = async (data) => {
         setLoading(true);

@@ -26,9 +26,9 @@
                   <project path="$PROJECT_DIR$/istad-common/istad-common-config" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-domain" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-grpc" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-openapi" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-restapi" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-scalar" />
-                  <project path="$PROJECT_DIR$/istad-common/istad-common-swagger" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-webclient" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-webflux" />
                 </projects>
@@ -99,11 +99,6 @@
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
                 </projects>
               </build>
-              <build path="$PROJECT_DIR$/microservices/pipeline-service" name="pipeline-service">
-                <projects>
-                  <project path="$PROJECT_DIR$/microservices/pipeline-service" />
-                </projects>
-              </build>
               <build path="$PROJECT_DIR$/microservices/product-service" name="product-service">
                 <projects>
                   <project path="$PROJECT_DIR$/microservices/product-service" />
@@ -125,9 +120,9 @@
             <option value="$PROJECT_DIR$/istad-common/istad-common-config" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-domain" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-grpc" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-openapi" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-restapi" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-scalar" />
-            <option value="$PROJECT_DIR$/istad-common/istad-common-swagger" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-webclient" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-webflux" />
             <option value="$PROJECT_DIR$/microservices" />
@@ -168,7 +163,6 @@
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-messaging" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-persistence" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
-            <option value="$PROJECT_DIR$/microservices/pipeline-service" />
             <option value="$PROJECT_DIR$/microservices/product-service" />
           </set>
         </option>

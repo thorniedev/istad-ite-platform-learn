@@ -16,7 +16,7 @@ subprojects {
     apply plugin: 'java-publication'
     group = 'kh.edu.istad'
 
-    version = "1.0.5" // Default សម្រាប់គ្រប់ Module ដែលមិនកំណត់ខ្លួនឯង
+    version = "1.0.6" // Default សម្រាប់គ្រប់ Module ដែលមិនកំណត់ខ្លួនឯង
 
     /*afterEvaluate {
         version = "1.0.4"

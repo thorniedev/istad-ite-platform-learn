@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/v1/payments", tags=["Payments"])
 settings = get_settings()
 
 
-# ១. បង្កើត Stripe Checkout Session (បង្វែរ User ទៅកាន់ទំព័រទូទាត់របស់ Stripe)
+# 1. បង្កើត Stripe Checkout Session (បង្វែរ User ទៅកាន់ទំព័រទូទាត់របស់ Stripe)
 @router.post("/checkout-session", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
 async def create_checkout_session(
         req: CreatePaymentRequest,
@@ -26,7 +26,7 @@ async def create_checkout_session(
     return await service.create_checkout_session(req)
 
 
-# ២. បង្កើត Stripe PaymentIntent (ទទួលបាន client_secret សម្រាប់បង្កើត Form កាតខ្លួនឯង)
+# 2. បង្កើត Stripe PaymentIntent (ទទួលបាន client_secret សម្រាប់បង្កើត Form កាតខ្លួនឯង)
 @router.post("/intent", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
 async def create_payment_intent(
         req: CreatePaymentRequest,
@@ -40,7 +40,7 @@ async def create_payment_intent(
     return response
 
 
-# ពិនិត្យស្ថានភាពការទូទាត់តាម Order ID
+# 3. ពិនិត្យស្ថានភាពការទូទាត់តាម Order ID
 @router.get("/orders/{order_id}", response_model=PaymentResponse)
 async def get_payment_by_order(
         order_id: str,

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock, ShieldCheck, AlertTriangle, Monitor, CheckCircle2, XCircle } from 'lucide-react';
+import {AlertTriangle, Monitor, CheckCircle2, XCircle } from 'lucide-react';
 import axios from 'axios';
 
 export default function AccountActivity() {

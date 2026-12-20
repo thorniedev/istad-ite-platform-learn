@@ -27,7 +27,9 @@ dependencies {
     implementation('build.buf.gen:chanthorndev-buf_istad-platform_grpc_java:1.85.1.1.20261105173439.7b9a55c953bf')
 
 
-    implementation "kh.edu.istad:order-application-service"
+    implementation project(':order-service-domain:order-application-service')
+    //implementation "kh.edu.istad:order-application-service"
+
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
     implementation libs.spring.boot.starter.webflux
     implementation libs.reactor.core
@@ -36,3 +38,8 @@ dependencies {
     implementation 'com.github.ben-manes.caffeine:caffeine'
 
 }
+
+// ក្នុង order-service-client/build.gradle វា apply id 'spring-cloud-common-conventions' (ដែលទាញ org.springframework.boot plugin មកជាមួយ) តែ order-service-client ជា library module (គ្មាន main() class) → ទើប bootJar fail!
+
+tasks.named('bootJar') { enabled = false }
+tasks.named('jar') { enabled = true }

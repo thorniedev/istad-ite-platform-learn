@@ -35,19 +35,23 @@ export default function UserDetail() {
     const [copiedTemp, setCopiedTemp] = useState(false);
 
     const [userSessions, setUserSessions] = useState([]);
-    const loadUserSessions = async () => {
-        try {
-            const res = await axios.get(`/api/v1/users/${id}/sessions`);
-            setUserSessions(res.data || []);
-        } catch (err) {
-            console.error('Failed to load user sessions', err);
-        }
-    };
+
     useEffect(() => {
-        if (activeTab === 'sessions') {
-            loadUserSessions();
-        }
-    }, [activeTab]);
+        if (activeTab !== 'sessions') return;
+        const controller = new AbortController();
+
+        axios
+            .get(`/api/v1/users/${id}/sessions`, { signal: controller.signal })
+            .then((res) => setUserSessions(res.data || []))
+            .catch((err) => {
+                if (err.code !== 'ERR_CANCELED') {
+                    console.error('Failed to load user sessions', err);
+                }
+            });
+
+        return () => controller.abort();
+    }, [activeTab, id]);
+
     const handleTerminateUserSession = async (sessId) => {
         if (!confirm('Are you sure you want to terminate this session?')) return;
         try {
@@ -104,7 +108,36 @@ export default function UserDetail() {
     };
 
     useEffect(() => {
-        loadUserData();
+        const controller = new AbortController();
+
+        Promise.all([
+            axios.get(`/api/v1/users/${id}`, { signal: controller.signal }),
+            axios.get(`/api/v1/users/${id}/authorities`, { signal: controller.signal }),
+            axios.get('/api/v1/roles', { signal: controller.signal }).catch(() => ({ data: [] })),
+            axios.get('/api/v1/permissions', { signal: controller.signal }).catch(() => ({ data: [] })),
+            axios.get(`/api/v1/users/${id}/social-accounts`, { signal: controller.signal }).catch(() => ({ data: [] })),
+        ])
+            .then(([userRes, authRes, rolesRes, permsRes, socialRes]) => {
+                setUser(userRes.data);
+                setAuthorities({
+                    roles: authRes.data?.roles || [],
+                    directPermissions: authRes.data?.directPermissions || [],
+                    effectivePermissions: Array.from(authRes.data?.effectivePermissions || []),
+                });
+                setAllRoles(rolesRes.data || []);
+                setAllPermissions(permsRes.data || []);
+                setSocialAccounts(socialRes.data || []);
+            })
+            .catch((err) => {
+                if (err.code !== 'ERR_CANCELED') {
+                    console.error('Failed to load user data:', err);
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+
+        return () => controller.abort();
     }, [id]);
 
     // Manage User Actions

@@ -3,8 +3,11 @@ plugins {
 }
 
 dependencies {
+
+    implementation platform(libs.istad.common.bom)
     implementation project(':media-service-domain:media-application-service')
     implementation 'kh.edu.istad:istad-common-restapi'
+
     implementation libs.spring.boot.starter.webmvc
     implementation libs.spring.boot.starter.validation
     compileOnly libs.lombok

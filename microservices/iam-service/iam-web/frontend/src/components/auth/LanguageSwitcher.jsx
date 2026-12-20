@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown } from 'lucide-react';
 
-/* Inline SVG flags: no extra packages, and they render on every OS
-   (flag emojis do NOT render on Windows). */
 export function FlagEN({ className = 'w-5 h-[14px]' }) {
     return (
         <svg className={className} viewBox="0 0 60 40" aria-hidden="true">
@@ -35,7 +33,7 @@ export function FlagKM({ className = 'w-5 h-[14px]' }) {
 
 const LANGUAGES = [
     { code: 'en', short: 'EN', label: 'English', Flag: FlagEN },
-    { code: 'km', short: 'ខ្មែរ', label: 'ភាសាខ្មែរ', Flag: FlagKM }
+    { code: 'km', short: 'ខ្មែរ', label: 'ភាសាខ្មែរ', Flag: FlagKM },
 ];
 
 export default function LanguageSwitcher() {
@@ -47,10 +45,16 @@ export default function LanguageSwitcher() {
     const active = LANGUAGES.find((l) => l.code === current);
 
     useEffect(() => {
+        document.documentElement.lang = current;
+    }, [current]);
+
+    useEffect(() => {
         const onClick = (e) => {
             if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
         };
-        const onKey = (e) => e.key === 'Escape' && setOpen(false);
+        const onKey = (e) => {
+            if (e.key === 'Escape') setOpen(false);
+        };
         document.addEventListener('mousedown', onClick);
         document.addEventListener('keydown', onKey);
         return () => {
@@ -61,7 +65,6 @@ export default function LanguageSwitcher() {
 
     const select = (code) => {
         i18n.changeLanguage(code);
-        document.documentElement.lang = code;
         setOpen(false);
     };
 
@@ -74,9 +77,9 @@ export default function LanguageSwitcher() {
                 aria-expanded={open}
                 className="inline-flex items-center gap-2 h-9 pl-2.5 pr-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 transition"
             >
-                <span className="rounded-[3px] overflow-hidden ring-1 ring-black/10 leading-none">
-                    <active.Flag />
-                </span>
+        <span className="rounded-[3px] overflow-hidden ring-1 ring-black/10 leading-none">
+          <active.Flag />
+        </span>
                 <span>{active.short}</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -84,7 +87,7 @@ export default function LanguageSwitcher() {
             {open && (
                 <ul
                     role="listbox"
-                    className="absolute right-0 mt-2 w-44 z-20 p-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg"
+                    className="absolute right-0 mt-2 w-44 z-40 p-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg"
                 >
                     {LANGUAGES.map(({ code, label, Flag }) => (
                         <li key={code} role="option" aria-selected={code === current}>
@@ -93,9 +96,9 @@ export default function LanguageSwitcher() {
                                 onClick={() => select(code)}
                                 className="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                             >
-                                <span className="rounded-[3px] overflow-hidden ring-1 ring-black/10 leading-none">
-                                    <Flag className="w-6 h-4" />
-                                </span>
+                <span className="rounded-[3px] overflow-hidden ring-1 ring-black/10 leading-none">
+                  <Flag className="w-6 h-4" />
+                </span>
                                 <span className="flex-1 text-left">{label}</span>
                                 {code === current && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
                             </button>

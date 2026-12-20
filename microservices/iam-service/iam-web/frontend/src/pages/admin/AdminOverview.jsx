@@ -15,7 +15,7 @@ export default function AdminOverview() {
     });
 
     const [auditLogs, setAuditLogs] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     const fetchData = async () => {
         setLoading(true);
@@ -34,7 +34,26 @@ export default function AdminOverview() {
     };
 
     useEffect(() => {
-        fetchData();
+        const controller = new AbortController();
+
+        Promise.all([
+            axios.get('/api/v1/admin/overview', { signal: controller.signal }),
+            axios.get('/api/v1/admin/audit', { signal: controller.signal }),
+        ])
+            .then(([overviewRes, auditRes]) => {
+                setOverview(overviewRes.data);
+                setAuditLogs(auditRes.data || []);
+            })
+            .catch((err) => {
+                if (err.code !== 'ERR_CANCELED') {
+                    console.error('Failed to load overview data', err);
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+
+        return () => controller.abort();
     }, []);
 
     const metrics = [

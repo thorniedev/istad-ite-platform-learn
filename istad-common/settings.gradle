@@ -41,7 +41,7 @@ dependencyResolutionManagement {
 rootProject.name = 'istad-common'
 include 'istad-common-domain'
 include 'istad-common-restapi'
-include 'istad-common-swagger'
+include 'istad-common-openapi'
 include 'istad-common-webflux'
 include 'istad-common-webclient'
 include 'istad-common-grpc'

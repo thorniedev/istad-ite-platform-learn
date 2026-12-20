@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PySourceRootDetectionService">
+    <option name="sourcePathsSet">
+      <set>
+        <option value="$PROJECT_DIR$/istad-common/istad-common-swagger/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-swagger/src/test/java" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-swagger/src/test/resources" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-swagger/src/main/java" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-swagger/src/main/resources" />
+        <option value="$PROJECT_DIR$/microservices/product-service/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-application-service/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/order-service/order-service-restapi/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/order-service/order-service-persistence/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/order-service/order-service-messaging/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/order-service/order-service-main/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/order-service/order-service-client/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/notification-service/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/media-service/media-service-domain/media-domain-core/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/media-service/media-service-domain/media-application-service/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/media-service/media-service-storage/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/media-service/media-service-restapi/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/media-service/media-service-persistence/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/media-service/media-service-main/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain/iam-domain-core/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain/iam-application-service/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/iam-service/iam-web/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/iam-service/iam-rest-api/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/iam-service/iam-persistence/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/iam-service/iam-main/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/iam-service/iam-infrastructure/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-domain/customer-application-service/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-restapi/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-persistence/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-message/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-webflux/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-webclient/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-scalar/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-config/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/infrastructure/gateway-server/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/infrastructure/config-server/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-openapi/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-openapi/src/test/resources" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-openapi/src/test/java" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-openapi/src/main/java" />
+        <option value="$PROJECT_DIR$/istad-common/istad-common-openapi/src/main/resources" />
+        <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-main/build/generated/sources/annotationProcessor/java/main" />
+        <option value="$PROJECT_DIR$/microservices/business-service/build/generated/sources/annotationProcessor/java/main" />
+      </set>
+    </option>
+  </component>
+</project>

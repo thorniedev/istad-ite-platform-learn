@@ -6,7 +6,10 @@ dependencies {
 
     implementation 'kh.edu.istad:istad-common-webflux'
 
-    api 'kh.edu.istad:customer-application-service'
+    //api 'kh.edu.istad:customer-application-service'
+    api project(':customer-service-domain:customer-application-service')
+
+    implementation platform(libs.istad.common.bom)
 
     // starter-webflux'
     implementation libs.spring.boot.starter.webflux

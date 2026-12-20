@@ -32,6 +32,8 @@ dependencyManagement {
 
 dependencies {
 
+    implementation platform(libs.findLibrary("istad-common-bom").get().get())
+
     // Lombok
     compileOnly libs.findLibrary('lombok').get().get()
     annotationProcessor libs.findLibrary('lombok').get().get()

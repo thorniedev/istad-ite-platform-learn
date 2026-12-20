@@ -41,6 +41,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/order-service/v3/api-docs/**",
                                 "/business-service/v3/api-docs/**",
+                                "/customer-service/v3/api-docs/**",
                                 "/iam-service/v3/api-docs/**",
                                 "/iam-service/v3/api-docs"
                         ).permitAll()

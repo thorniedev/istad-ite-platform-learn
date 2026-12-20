@@ -89,11 +89,11 @@ async def test_exception_handler(
 # ==========
 @app.get("/test")
 async def get_item():
-    return db
+    return fake_db
 @app.post("/")
 async def create(item: ItemCreate ):
-    new_item = {"id": len(db)+1, "name": item.name, "price": item.price}
-    db.append(new_item)
+    new_item = {"id": len(fake_db)+1, "name": item.name, "price": item.price}
+    fake_db.append(new_item)
     return new_item
 
 # @app.get("/items/{item_id}")

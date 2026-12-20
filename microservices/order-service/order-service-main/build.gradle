@@ -13,20 +13,19 @@ repositories {
 
 dependencies {
 
-    implementation "kh.edu.istad:istad-common-swagger"
+    implementation "kh.edu.istad:istad-common-openapi"
+    implementation libs.springdoc.openapi.starter.webflux.api
 
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
-    implementation 'org.springdoc:springdoc-openapi-starter-webflux-api:3.2.0'
-
     implementation 'kh.edu.istad:istad-common-config'
 
-    implementation 'kh.edu.istad:order-domain-core'
-    implementation 'kh.edu.istad:order-application-service'
-    implementation 'kh.edu.istad:order-service-client'
-    implementation 'kh.edu.istad:order-service-persistence'
-    implementation 'kh.edu.istad:order-service-messaging'
-    implementation 'kh.edu.istad:order-service-restapi'
+    implementation project(':order-service-domain:order-domain-core')
+    implementation project(':order-service-domain:order-application-service')
+    implementation project(':order-service-client')
+    implementation project(':order-service-persistence')
+    implementation project(':order-service-messaging')
+    implementation project(':order-service-restapi')
 
 
     implementation 'com.google.protobuf:protobuf-java:4.36.2'
@@ -48,5 +47,11 @@ dependencies {
 
 
     implementation libs.spring.boot.starter.actuator
+
+    testImplementation libs.spring.boot.starter.test
+    testRuntimeOnly libs.junit.platform.launcher
 }
 
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
+}

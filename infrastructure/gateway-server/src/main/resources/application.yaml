@@ -68,12 +68,12 @@ spring:
                 - Path=/jph/**
               filters:
                 - RewritePath=/jph/?(?<segment>.*), /${segment}
-            - id: iam-service-docs
-              uri: http://localhost:9000
-              predicates:
-                - Path=/iam-service/v3/api-docs/**, /iam-service/v3/api-docs
-              filters:
-                - RewritePath=/iam-service/(?<segment>.*), /${segment}
+#            - id: iam-service-docs
+#              uri: http://localhost:9000
+#              predicates:
+#                - Path=/iam-service/v3/api-docs/**, /iam-service/v3/api-docs
+#              filters:
+#                - RewritePath=/iam-service/(?<segment>.*), /${segment}
 
           trusted-proxies: /*
       #            - id: nextjs
@@ -92,24 +92,6 @@ spring:
         instance-id: ${spring.application.name}-${random.value}
         service-name: ${spring.application.name}
 
-#springdoc:
-#  swagger-ui:
-#    urls:
-#      - name: Order Service
-#        url: /order-service/v3/api-docs
-#      - name: Business Service
-#        url: /business-service/v3/api-docs
-#    enabled: true
-#  api-docs:
-#    enabled: true
-#scalar:
-#  sources:
-#    - title: Order Service
-#      url: /order-service/v3/api-docs
-#    - title: Business Service
-#      url: /business-service/v3/api-docs
-#  enabled: true
-
 istad:
   scalar:
     enabled: true
@@ -122,6 +104,9 @@ istad:
         url: "/order-service/v3/api-docs"
         slug: "order"
         default: true
+      - title: "Customer Service"
+        url: "/customer-service/v3/api-docs"
+        slug: "customer"
       - title: "Business Service"
         url: "/business-service/v3/api-docs"
         slug: "business"

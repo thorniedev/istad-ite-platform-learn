@@ -1,56 +1,96 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShieldAlert, CheckCircle2, AlertCircle, Save, Lock, Sliders, RefreshCw } from 'lucide-react';
-import axios from 'axios';
+import { api, getApiError } from '../../lib/api';
+
+const DEFAULT_POLICY = {
+    minPasswordLength: 8,
+    requireUppercase: true,
+    requireLowercase: true,
+    requireNumbers: true,
+    requireSpecialChars: true,
+    maxFailedAttempts: 5,
+    lockoutDurationMinutes: 15,
+    passwordExpiryDays: 90
+};
 
 export default function SystemSecurityPolicy() {
-    const { t } = useTranslation();
-
-    const [policy, setPolicy] = useState({
-        minPasswordLength: 8,
-        requireUppercase: true,
-        requireLowercase: true,
-        requireNumbers: true,
-        requireSpecialChars: true,
-        maxFailedAttempts: 5,
-        lockoutDurationMinutes: 15,
-        passwordExpiryDays: 90
-    });
-
+    const [policy, setPolicy] = useState(DEFAULT_POLICY);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState({ type: '', text: '' });
+    const timerRef = useRef(null);
 
-    const loadPolicy = async () => {
-        setLoading(true);
-        try {
-            const res = await axios.get('/api/v1/admin/security/policy');
-            if (res.data) setPolicy(res.data);
-        } catch (err) {
-            console.error('Failed to load security policy', err);
-        } finally {
-            setLoading(false);
-        }
-    };
+    // const loadPolicy = async () => {
+    //     setLoading(true);
+    //     try {
+    //         const res = await axios.get('/api/v1/admin/security/policy');
+    //         if (res.data) setPolicy(res.data);
+    //     } catch (err) {
+    //         console.error('Failed to load security policy', err);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
 
     useEffect(() => {
-        loadPolicy();
+        const controller = new AbortController();
+        api
+            .get('/api/v1/admin/security/policy', { signal: controller.signal })
+            .then((res) => {
+                if (res.data) setPolicy(res.data);
+            })
+            .catch((err) => {
+                if (err.code !== 'ERR_CANCELED') {
+                    setMessage({ type: 'error', text: getApiError(err, 'Failed to load security policy.') });
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            controller.abort();
+            clearTimeout(timerRef.current);
+        };
     }, []);
+
+    const handleNumberChange = (field, raw) => {
+        if (raw === '') {
+            setPolicy((prev) => ({ ...prev, [field]: '' }));
+            return;
+        }
+        const parsed = Number.parseInt(raw, 10);
+        if (!Number.isNaN(parsed)) {
+            setPolicy((prev) => ({ ...prev, [field]: parsed }));
+        }
+    };
 
     const handleSave = async (e) => {
         e.preventDefault();
         setSaving(true);
         setMessage({ type: '', text: '' });
+        clearTimeout(timerRef.current);
+
+        const payload = {
+            ...policy,
+            minPasswordLength: Number.parseInt(policy.minPasswordLength, 10) || 8,
+            maxFailedAttempts: policy.maxFailedAttempts === '' ? 5 : Number(policy.maxFailedAttempts),
+            lockoutDurationMinutes: policy.lockoutDurationMinutes === '' ? 15 : Number(policy.lockoutDurationMinutes),
+            passwordExpiryDays: policy.passwordExpiryDays === '' ? 0 : Number(policy.passwordExpiryDays),
+        };
 
         try {
-            const res = await axios.put('/api/v1/admin/security/policy', policy);
+            const res = await api.put('/api/v1/admin/security/policy', payload);
             setPolicy(res.data);
             setMessage({ type: 'success', text: 'System Security & Password Policy saved successfully.' });
-            setTimeout(() => setMessage({ type: '', text: '' }), 4000);
+            timerRef.current = setTimeout(() => setMessage({ type: '', text: '' }), 4000);
         } catch (err) {
             setMessage({
                 type: 'error',
-                text: err.response?.data?.detail || err.message || 'Failed to update security policy.'
+                text: getApiError(err, 'Failed to update security policy.'),
             });
         } finally {
             setSaving(false);
@@ -88,17 +128,18 @@ export default function SystemSecurityPolicy() {
             </div>
 
             {message.text && (
-                <div className={`p-4 text-xs font-semibold rounded-xl flex items-center space-x-2 border ${
-                    message.type === 'success'
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300'
-                        : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/50 dark:border-red-800 dark:text-red-300'
-                }`}>
+                <div
+                    className={`p-4 text-xs font-semibold rounded-xl flex items-center space-x-2 border ${
+                        message.type === 'success'
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300'
+                            : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/50 dark:border-red-800 dark:text-red-300'
+                    }`}
+                >
                     {message.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
                     <span>{message.text}</span>
                 </div>
             )}
 
-            {/* 1. Password Complexity Card */}
             <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
                     <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -115,15 +156,15 @@ export default function SystemSecurityPolicy() {
                                 Minimum Password Length
                             </label>
                             <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                                {policy.minPasswordLength} characters
-                            </span>
+                {policy.minPasswordLength} characters
+              </span>
                         </div>
                         <input
                             type="range"
                             min="6"
                             max="32"
                             value={policy.minPasswordLength}
-                            onChange={(e) => setPolicy({ ...policy, minPasswordLength: parseInt(e.target.value) })}
+                            onChange={(e) => handleNumberChange('minPasswordLength', e.target.value)}
                             className="w-full accent-indigo-600"
                         />
                         <div className="flex justify-between text-[10px] text-slate-400">
@@ -138,7 +179,7 @@ export default function SystemSecurityPolicy() {
                             <input
                                 type="checkbox"
                                 checked={policy.requireUppercase}
-                                onChange={(e) => setPolicy({ ...policy, requireUppercase: e.target.checked })}
+                                onChange={(e) => setPolicy((prev) => ({ ...prev, requireUppercase: e.target.checked }))}
                                 className="w-4 h-4 rounded text-indigo-600 accent-indigo-600"
                             />
                             <div>
@@ -151,7 +192,7 @@ export default function SystemSecurityPolicy() {
                             <input
                                 type="checkbox"
                                 checked={policy.requireLowercase}
-                                onChange={(e) => setPolicy({ ...policy, requireLowercase: e.target.checked })}
+                                onChange={(e) => setPolicy((prev) => ({ ...prev, requireLowercase: e.target.checked }))}
                                 className="w-4 h-4 rounded text-indigo-600 accent-indigo-600"
                             />
                             <div>
@@ -164,7 +205,7 @@ export default function SystemSecurityPolicy() {
                             <input
                                 type="checkbox"
                                 checked={policy.requireNumbers}
-                                onChange={(e) => setPolicy({ ...policy, requireNumbers: e.target.checked })}
+                                onChange={(e) => setPolicy((prev) => ({ ...prev, requireNumbers: e.target.checked }))}
                                 className="w-4 h-4 rounded text-indigo-600 accent-indigo-600"
                             />
                             <div>
@@ -177,19 +218,18 @@ export default function SystemSecurityPolicy() {
                             <input
                                 type="checkbox"
                                 checked={policy.requireSpecialChars}
-                                onChange={(e) => setPolicy({ ...policy, requireSpecialChars: e.target.checked })}
+                                onChange={(e) => setPolicy((prev) => ({ ...prev, requireSpecialChars: e.target.checked }))}
                                 className="w-4 h-4 rounded text-indigo-600 accent-indigo-600"
                             />
                             <div>
                                 <p className="text-xs font-bold text-slate-700 dark:text-slate-200">Require Special Symbols</p>
-                                <p className="text-[11px] text-slate-400">Must include symbols like !@#$%^&*</p>
+                                <p className="text-[11px] text-slate-400">Must include symbols like !@#$%^&amp;*</p>
                             </div>
                         </label>
                     </div>
                 </div>
             </div>
 
-            {/* 2. Brute-Force & Lockout Protection Card */}
             <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
                     <h2 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
@@ -209,7 +249,7 @@ export default function SystemSecurityPolicy() {
                             min="3"
                             max="20"
                             value={policy.maxFailedAttempts}
-                            onChange={(e) => setPolicy({ ...policy, maxFailedAttempts: parseInt(e.target.value) || 5 })}
+                            onChange={(e) => handleNumberChange('maxFailedAttempts', e.target.value)}
                             className="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                         />
                         <p className="text-[10px] text-slate-400 mt-1">Lock account after N failures.</p>
@@ -224,7 +264,7 @@ export default function SystemSecurityPolicy() {
                             min="1"
                             max="1440"
                             value={policy.lockoutDurationMinutes}
-                            onChange={(e) => setPolicy({ ...policy, lockoutDurationMinutes: parseInt(e.target.value) || 15 })}
+                            onChange={(e) => handleNumberChange('lockoutDurationMinutes', e.target.value)}
                             className="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                         />
                         <p className="text-[10px] text-slate-400 mt-1">Duration before automatic unlock.</p>
@@ -239,7 +279,7 @@ export default function SystemSecurityPolicy() {
                             min="0"
                             max="365"
                             value={policy.passwordExpiryDays}
-                            onChange={(e) => setPolicy({ ...policy, passwordExpiryDays: parseInt(e.target.value) || 90 })}
+                            onChange={(e) => handleNumberChange('passwordExpiryDays', e.target.value)}
                             className="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                         />
                         <p className="text-[10px] text-slate-400 mt-1">0 disables mandatory rotation.</p>
