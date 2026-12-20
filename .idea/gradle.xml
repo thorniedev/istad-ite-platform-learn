@@ -16,16 +16,19 @@
                 <projects>
                   <project path="$PROJECT_DIR$/infrastructure" />
                   <project path="$PROJECT_DIR$/infrastructure/config-server" />
-                  <project path="$PROJECT_DIR$/infrastructure/gateway" />
-                  <project path="$PROJECT_DIR$/infrastructure/oauth2-server" />
+                  <project path="$PROJECT_DIR$/infrastructure/gateway-server" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/istad-common" name="istad-common">
                 <projects>
                   <project path="$PROJECT_DIR$/istad-common" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-bom" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-config" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-domain" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-grpc" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-openapi" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-restapi" />
-                  <project path="$PROJECT_DIR$/istad-common/istad-common-swagger" />
+                  <project path="$PROJECT_DIR$/istad-common/istad-common-scalar" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-webclient" />
                   <project path="$PROJECT_DIR$/istad-common/istad-common-webflux" />
                 </projects>
@@ -52,6 +55,37 @@
                   <project path="$PROJECT_DIR$/microservices/customer-service/customer-service-restapi" />
                 </projects>
               </build>
+              <build path="$PROJECT_DIR$/microservices/iam-service" name="iam-service">
+                <projects>
+                  <project path="$PROJECT_DIR$/microservices/iam-service" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-domain" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-domain/iam-application-service" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-domain/iam-domain-core" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-infrastructure" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-main" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-persistence" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-rest-api" />
+                  <project path="$PROJECT_DIR$/microservices/iam-service/iam-web" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/microservices/media-service" name="media-service">
+                <projects>
+                  <project path="$PROJECT_DIR$/microservices/media-service" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-domain" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-domain/media-application-service" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-domain/media-domain-core" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-main" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-message" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-persistence" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-restapi" />
+                  <project path="$PROJECT_DIR$/microservices/media-service/media-service-storage" />
+                </projects>
+              </build>
+              <build path="$PROJECT_DIR$/microservices/notification-service" name="notification-service">
+                <projects>
+                  <project path="$PROJECT_DIR$/microservices/notification-service" />
+                </projects>
+              </build>
               <build path="$PROJECT_DIR$/microservices/order-service" name="order-service">
                 <projects>
                   <project path="$PROJECT_DIR$/microservices/order-service" />
@@ -60,7 +94,9 @@
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-application-service" />
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-domain-core" />
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-main" />
+                  <project path="$PROJECT_DIR$/microservices/order-service/order-service-messaging" />
                   <project path="$PROJECT_DIR$/microservices/order-service/order-service-persistence" />
+                  <project path="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/microservices/product-service" name="product-service">
@@ -78,12 +114,15 @@
             <option value="$PROJECT_DIR$/build-logic" />
             <option value="$PROJECT_DIR$/infrastructure" />
             <option value="$PROJECT_DIR$/infrastructure/config-server" />
-            <option value="$PROJECT_DIR$/infrastructure/gateway" />
-            <option value="$PROJECT_DIR$/infrastructure/oauth2-server" />
+            <option value="$PROJECT_DIR$/infrastructure/gateway-server" />
             <option value="$PROJECT_DIR$/istad-common" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-bom" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-config" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-domain" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-grpc" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-openapi" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-restapi" />
-            <option value="$PROJECT_DIR$/istad-common/istad-common-swagger" />
+            <option value="$PROJECT_DIR$/istad-common/istad-common-scalar" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-webclient" />
             <option value="$PROJECT_DIR$/istad-common/istad-common-webflux" />
             <option value="$PROJECT_DIR$/microservices" />
@@ -96,13 +135,34 @@
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-message" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-persistence" />
             <option value="$PROJECT_DIR$/microservices/customer-service/customer-service-restapi" />
+            <option value="$PROJECT_DIR$/microservices/iam-service" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain/iam-application-service" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-domain/iam-domain-core" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-infrastructure" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-main" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-persistence" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-rest-api" />
+            <option value="$PROJECT_DIR$/microservices/iam-service/iam-web" />
+            <option value="$PROJECT_DIR$/microservices/media-service" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-domain" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-domain/media-application-service" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-domain/media-domain-core" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-main" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-message" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-persistence" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-restapi" />
+            <option value="$PROJECT_DIR$/microservices/media-service/media-service-storage" />
+            <option value="$PROJECT_DIR$/microservices/notification-service" />
             <option value="$PROJECT_DIR$/microservices/order-service" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-client" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-application-service" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-domain/order-domain-core" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-main" />
+            <option value="$PROJECT_DIR$/microservices/order-service/order-service-messaging" />
             <option value="$PROJECT_DIR$/microservices/order-service/order-service-persistence" />
+            <option value="$PROJECT_DIR$/microservices/order-service/order-service-restapi" />
             <option value="$PROJECT_DIR$/microservices/product-service" />
           </set>
         </option>

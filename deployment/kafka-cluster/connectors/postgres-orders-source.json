@@ -1,0 +1,25 @@
+{
+  "name": "postgres-orders-source",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "ite-postgres",
+    "database.port": "5432",
+    "database.user": "iteuser",
+    "database.password": "qwerqwer",
+    "database.dbname": "order_db",
+    "topic.prefix": "pg_server",
+    "schema.include.list": "public",
+    "table.include.list": "public.orders",
+    "plugin.name": "pgoutput",
+    "slot.name": "debezium_orders_slot",
+    "publication.name": "debezium_orders_pub",
+    "publication.autocreate.mode": "filtered",
+    "decimal.handling.mode": "double",
+    "time.precision.mode": "connect",
+    "snapshot.mode": "never",
+    "max.batch.size": "8192",
+    "max.queue.size": "32768",
+    "poll.interval.ms": "100"
+  }
+}

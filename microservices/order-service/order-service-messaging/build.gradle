@@ -1,0 +1,15 @@
+plugins {
+    id 'spring-common-conventions'
+}
+
+dependencies {
+
+    //implementation 'kh.edu.istad:order-application-service'
+    implementation project(':order-service-domain:order-application-service')
+
+    implementation libs.spring.boot.starter.kafka
+    implementation libs.reactor.kafka
+
+    testImplementation libs.spring.kafka.test
+
+}

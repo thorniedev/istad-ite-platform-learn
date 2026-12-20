@@ -1,9 +1,21 @@
 plugins {
     id 'spring-boot-common-conventions'
+    id 'spring-cloud-common-conventions'
 }
 
 dependencies {
 
+    implementation 'kh.edu.istad:istad-common-openapi'
+    implementation libs.springdoc.openapi.starter.webmvc.api
+
     implementation libs.spring.boot.starter.webmvc
     testImplementation libs.spring.boot.starter.test.webmvc
+
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
+
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    implementation 'org.springframework.cloud:spring-cloud-starter-consul-discovery'
+    implementation libs.spring.boot.starter.actuator
+
 }

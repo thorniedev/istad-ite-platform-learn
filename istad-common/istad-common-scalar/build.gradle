@@ -1,0 +1,17 @@
+plugins {
+    id 'spring-common-conventions'
+}
+
+dependencies {
+
+    // compileOnly allows consuming services to supply whichever web stack they use (webmvc OR webflux)
+    compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
+    compileOnly libs.spring.boot.starter.webmvc
+    compileOnly libs.spring.boot.starter.webflux
+
+    // Spring Boot Configuration Processor
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    compileOnly 'org.springframework.boot:spring-boot-configuration-processor'
+
+    testImplementation libs.spring.boot.starter.test
+}

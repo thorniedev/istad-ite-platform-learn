@@ -46,8 +46,22 @@ project_tree.txt
 .DS_Store
 
 /configuration-repo/
+#/istad-grpc-contracts/
 
 # Local environment credentials
 *.local
 env.sh
 .envenv.sh
+deployment/vault/init-keys.json
+deployment/kafka-cluster/*/data/
+
+
+### HashiCorp Vault ###
+deployment/vault/data/
+deployment/vault/logs/
+deployment/vault/audit/
+deployment/vault/file/
+
+
+# Generated React static bundle
+microservices/iam-service/iam-web/src/main/resources/static/

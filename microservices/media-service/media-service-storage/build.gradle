@@ -1,0 +1,14 @@
+plugins {
+    id 'spring-common-conventions'
+}
+
+dependencies {
+
+    implementation project(':media-service-domain:media-application-service')
+
+    implementation libs.aws.s3
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
+
+}

@@ -2,16 +2,28 @@ services:
   vault:
     image: hashicorp/vault:latest
     container_name: vault
-    restart: always
+    restart: unless-stopped
     ports:
       - "8200:8200"
-    cap_add:
-      - IPC_LOCK
+      - "8201:8201"
     environment:
       VAULT_ADDR: "https://127.0.0.1:8200"
+      VAULT_API_ADDR: "https://127.0.0.1:8200"
+      VAULT_CACERT: "/vault/userconfig/tls/ca.crt"
+    cap_add:
+      - IPC_LOCK
     volumes:
-      - ./config/vault.hcl:/vault/config/vault.hcl:ro
-      - ./certs:/vault/certs:ro
+      - ./audit:/vault/audit
+      - ./config/vault-config.hcl:/vault/custom/vault-config.hcl:ro
       - ./data:/vault/data
+      - ./file:/vault/file
       - ./logs:/vault/logs
-    command: server
+      - ./userconfig:/vault/userconfig:ro
+      - ./plugins:/vault/plugins
+    command: server -config=/vault/custom/vault-config.hcl
+    networks:
+      - services_net
+
+networks:
+  services_net:
+    driver: bridge

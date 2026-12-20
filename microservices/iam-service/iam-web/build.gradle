@@ -1,0 +1,71 @@
+plugins {
+    id 'spring-common-conventions'
+}
+
+dependencies {
+
+    implementation project(':iam-domain:iam-application-service')
+
+    // Security for @AuthenticationPrincipal
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+
+    // Redis Session & Mail (required for Session Tracking & Email Service)
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.session:spring-session-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+}
+
+// Locate local npm binary on macOS/Linux/Windows
+def findNpmExecutable() {
+    if (System.getProperty("os.name").toLowerCase().contains("windows")) {
+        return "npm.cmd"
+    }
+    def candidates = [
+            "/opt/homebrew/bin/npm",
+            "/usr/local/bin/npm"
+    ]
+    return candidates.find { file(it).exists() } ?: "npm"
+}
+
+// Install frontend dependencies (skipped automatically if node_modules is up to date)
+tasks.register('npmInstall', Exec) {
+    workingDir = file("${projectDir}/frontend")
+    def npmExec = findNpmExecutable()
+    executable = npmExec
+    args = ['install']
+    environment 'PATH', "${file(npmExec).parent}:${System.getenv('PATH')}:/opt/homebrew/bin:/usr/local/bin"
+    inputs.file("${projectDir}/frontend/package.json")
+    outputs.dir("${projectDir}/frontend/node_modules")
+}
+
+// Build React frontend with Vite (skipped if frontend/src hasn't changed)
+tasks.register('buildFrontend', Exec) {
+    dependsOn tasks.named('npmInstall')
+    workingDir = file("${projectDir}/frontend")
+    def npmExec = findNpmExecutable()
+    executable = npmExec
+    args = ['run', 'build']
+    environment 'PATH', "${file(npmExec).parent}:${System.getenv('PATH')}:/opt/homebrew/bin:/usr/local/bin"
+    inputs.dir("${projectDir}/frontend/src")
+    inputs.files(
+            "${projectDir}/frontend/index.html",
+            "${projectDir}/frontend/package.json",
+            "${projectDir}/frontend/vite.config.js",
+            "${projectDir}/frontend/tailwind.config.js",
+            "${projectDir}/frontend/postcss.config.js"
+    )
+    outputs.dir("${projectDir}/frontend/dist")
+}
+// Copy Vite dist into Spring Boot static directory
+tasks.register('copyFrontend', Sync) {
+    dependsOn tasks.named('buildFrontend')
+    from("${projectDir}/frontend/dist")
+    into("${projectDir}/src/main/resources/static")
+}
+
+// Ensure frontend is built and copied before packaging Spring Boot JAR
+tasks.named('processResources') {
+    dependsOn tasks.named('copyFrontend')
+}

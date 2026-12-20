@@ -3,13 +3,39 @@ pluginManagement {
 
     repositories {
         gradlePluginPortal()
-        mavenCentral()
+        // mavenCentral()
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                    ?: "http://localhost:8087/repository/maven-public/")
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
     }
 }
 
 dependencyResolutionManagement {
+    //repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
-        mavenCentral()
+        maven {
+            name = "NexusPublic"
+            allowInsecureProtocol = true
+            url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+                    ?: "http://localhost:8087/repository/maven-public/")
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
+        //mavenCentral()
+        maven {
+            name = 'buf'
+            url = uri("https://buf.build/gen/maven")
+        }
     }
     versionCatalogs {
         libs{
@@ -25,3 +51,5 @@ include 'order-service-domain:order-domain-core'
 include 'order-service-domain:order-application-service'
 include 'order-service-persistence'
 include 'order-service-client'
+include 'order-service-messaging'
+include 'order-service-restapi'

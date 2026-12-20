@@ -1,0 +1,128 @@
+//java-publication.gradle
+
+plugins {
+    id 'maven-publish'
+}
+
+// Shared Nexus Repository for BOTH Java libraries and Java Platform (BOM)
+publishing {
+    repositories {
+        maven {
+            name = "Nexus"
+            allowInsecureProtocol = true // For HTTP local
+            url = uri(providers.gradleProperty("nexus.url").getOrNull()
+                    ?: System.getenv("NEXUS_URL")
+                    ?: "http://localhost:8087/repository/maven-releases/")
+
+            credentials {
+                username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+                password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
+            }
+        }
+    }
+}
+
+// Standard Java / Spring library modules (istad-common-domain, restapi, webflux, etc.)
+plugins.withId('java') {
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from(components.java)
+
+                versionMapping {
+                    usage('java-api') {
+                        fromResolutionOf('runtimeClasspath')
+                    }
+                    usage('java-runtime') {
+                        fromResolutionResult()
+                    }
+                }
+            }
+        }
+    }
+}
+
+// BOM Platform module (istad-common-bom)
+plugins.withId('java-platform') {
+    publishing {
+        publications {
+            mavenBom(MavenPublication) {
+                from(components.javaPlatform)
+            }
+        }
+    }
+}
+
+
+//plugins {
+//    id 'maven-publish'
+//}
+//
+//plugins.withId('java') {
+//    publishing {
+//        repositories {
+//            maven {
+//                //name = "GitHubPackages"
+//                name = "Nexus"
+//                allowInsecureProtocol = true
+//
+//                url = uri(providers.gradleProperty("nexus.url").getOrNull()
+//                        ?: System.getenv("NEXUS_URL")
+//                        ?: "http://localhost:7070/repository/maven-releases/")
+//
+//                // url = uri("https://maven.pkg.github.com/thorniedev/istad-ite-platform-learn")
+//                credentials {
+//                    username = providers.gradleProperty("gpr.user").getOrNull() ?: System.getenv("GITHUB_ACTOR")
+//                    password = providers.gradleProperty("gpr.key").getOrNull() ?: System.getenv("GITHUB_TOKEN")
+//                }
+//            }
+//        }
+//
+////        publications {
+////            gpr(MavenPublication) {
+////                from(components.java)
+////
+////                // Resolves BOM-managed dependency versions into the published POM & metadata
+////                versionMapping {
+////                    usage('java-api') {
+////                        fromResolutionOf('runtimeClasspath')
+////                    }
+////                    usage('java-runtime') {
+////                        fromResolutionResult()
+////                    }
+////                }
+////            }
+////        }
+//    }
+//
+//    // 1. Standard Java / Spring library modules (istad-common-domain, restapi, webflux, etc.)
+//    plugins.withId('java') {
+//        publishing {
+//            publications {
+//                mavenJava(MavenPublication) {
+//                    from(components.java)
+//
+//                    versionMapping {
+//                        usage('java-api') {
+//                            fromResolutionOf('runtimeClasspath')
+//                        }
+//                        usage('java-runtime') {
+//                            fromResolutionResult()
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
+//
+//    // 2. BOM Platform module (istad-common-bom)
+//    plugins.withId('java-platform') {
+//        publishing {
+//            publications {
+//                mavenBom(MavenPublication) {
+//                    from(components.javaPlatform)
+//                }
+//            }
+//        }
+//    }
+//}

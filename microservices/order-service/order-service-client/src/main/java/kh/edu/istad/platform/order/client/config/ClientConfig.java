@@ -5,10 +5,12 @@ import kh.edu.istad.platform.order.client.httpclient.CustomerHttpClient;
 import kh.edu.istad.platform.order.domain.port.out.client.CustomerServiceClient;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
+import org.springframework.cloud.client.loadbalancer.reactive.ReactorLoadBalancerExchangeFilterFunction;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.security.oauth2.client.AuthorizedClientServiceReactiveOAuth2AuthorizedClientManager;
+import org.springframework.security.oauth2.client.ReactiveOAuth2AuthorizedClientProviderBuilder;
 import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.reactive.function.client.ServerOAuth2AuthorizedClientExchangeFilterFunction;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -36,20 +38,30 @@ public class ClientConfig {
      //
     @Bean
     public WebClientHttpServiceGroupConfigurer webClientHttpServiceGroupConfigurer(
-            ReactiveClientRegistrationRepository clientRegistrationRepository
+            ReactiveClientRegistrationRepository clientRegistrationRepository,
+            ReactorLoadBalancerExchangeFilterFunction lbFunction
     ){
-
+        // កំណត់ Provider សម្រាប់ client_credentials grant
+        var authorizedClientProvider = ReactiveOAuth2AuthorizedClientProviderBuilder.builder()
+                .clientCredentials()
+                .build();
         // Create Reactive Authorized Client Manager for client_credentials grant
         var clientService = new InMemoryReactiveOAuth2AuthorizedClientService(clientRegistrationRepository);
+
         var authorizedClientManager = new AuthorizedClientServiceReactiveOAuth2AuthorizedClientManager(
                 clientRegistrationRepository, clientService
         );
 
+        authorizedClientManager.setAuthorizedClientProvider(authorizedClientProvider);
+
+        // បង្កើត OAuth2 Filter ដោយប្រើ registration-id "order-client" ក្នុង application.yaml
         // Create the WebClient OAuth2 filter
         var oauthoFilter = new ServerOAuth2AuthorizedClientExchangeFilterFunction(authorizedClientManager);
         // Uses the registration ID defined in application.yaml:
-        oauthoFilter.setDefaultClientRegistrationId("customer-client");
+        oauthoFilter.setDefaultClientRegistrationId("order-client");
 
+        // ភ្ជាប់ LoadBalancer + OAuth2 Filter ទៅឱ្យ group "customer-service"
+        // (baseUrl នឹងទាញយក "http://customer-service" ពី application.yaml ដោយស្វ័យប្រវត្តិ)
         // Attach the filter to the "customer-service" group
         return groups -> {
             groups.filterByName("customer-service")
@@ -57,6 +69,9 @@ public class ClientConfig {
                             (group, clientBuilder) ->
                                     clientBuilder
                                             .defaultHeader("User-Agent", "Web Client")
+                                            .baseUrl("http://customer-service")
+                                            .filter(lbFunction)
+                                            .filter(oauthoFilter)
                                             .defaultStatusHandler(
                                                     HttpStatusCode::isError,
                                                     response ->{
@@ -66,10 +81,19 @@ public class ClientConfig {
                                             )
                     );
 
+            /*
             groups.filterByName("customer-service")
                     .forEachClient((group, clientBuilder ) -> {
-                        clientBuilder.filter(oauthoFilter);
-                    });
+                        clientBuilder
+                                // .baseUrl("http://customer-service") // Error 500
+                                .baseUrl("http://localhost:9091") // port customer-service work
+                                //.filter(lbFunction)
+                                .filter(oauthoFilter)
+                                .defaultStatusHandler(
+                                        HttpStatusCode::isError,
+                                        response -> response.createException()
+                                );
+                    }); */
         };
     }
 

@@ -1,25 +1,25 @@
+// build-logic/build.gradle
 plugins {
     id 'groovy-gradle-plugin'
 }
 
-repositories {
-    gradlePluginPortal()
-    mavenCentral()
-}
+//repositories {
+//    gradlePluginPortal()
+//    mavenCentral()
+//}
 
-//gradlePlugin {
-//    plugins {
-//        javaCommonConventions {
-//            id = "java-common-conventions"
-//            implementationClass = 'java-common-conventions'
-//        }
-//        springCommonConventions {
-//            id = 'spring-common-conventions'
-//            implementationClass = 'spring-common-conventions'
-//        }
-//        springBootCommonConventions {
-//            id = 'spring-boot-common-conventions'
-//            implementationClass = 'spring-boot-common-conventions'
+// Optional because already define at settings.gradle
+//repositories {
+//    gradlePluginPortal()
+//    maven {
+//        name = "NexusPublic"
+//        allowInsecureProtocol = true
+//        url = uri(providers.gradleProperty("nexus.public.url").getOrNull()
+//                ?: System.getenv("NEXUS_PUBLIC_URL")
+//                ?: "http://localhost:8087/repository/maven-public/")
+//        credentials {
+//            username = providers.gradleProperty("nexus.user").getOrNull() ?: System.getenv("NEXUS_USER")
+//            password = providers.gradleProperty("nexus.password").getOrNull() ?: System.getenv("NEXUS_PASSWORD")
 //        }
 //    }
 //}

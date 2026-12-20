@@ -1,0 +1,16 @@
+plugins {
+    id 'spring-common-conventions'
+}
+
+dependencies {
+
+    implementation 'kh.edu.istad:istad-common-webflux'
+
+    //api 'kh.edu.istad:order-application-service'
+    api project(':order-service-domain:order-application-service')
+    implementation platform(libs.istad.common.bom)
+
+    implementation libs.spring.boot.starter.webflux
+    implementation libs.spring.boot.starter.validation
+
+}
